@@ -16,7 +16,7 @@ from am_diag.common.cypher.loader import load
 from am_diag.common.data_models.connection import GraphConnection
 from am_diag.db.graph.neo4j import Neo4jClient
 from am_diag.db.graph.settings import Neo4jSettings
-from extensions.text_loader.summarize_radgraph import (
+from extensions.text_loader.community_summary_common import (
     CONFIG,
     digest,
     load_inputs,
@@ -24,6 +24,7 @@ from extensions.text_loader.summarize_radgraph import (
     validate_report,
     write_json,
 )
+from extensions.text_loader.summarize_radgraph_local import CONFIG as LOCAL_CONFIG
 
 
 SOURCE = "iu_xray_reference_report"
@@ -405,7 +406,7 @@ async def _import(args: argparse.Namespace) -> None:
         or manifest["communities"] != len(inputs)
         or summary["communities"] != len(inputs)
         or manifest["review_status"] != "unreviewed"
-        or manifest["config"] != CONFIG
+        or manifest["config"] not in (CONFIG, LOCAL_CONFIG)
         or manifest["input_bundle_id"] != source["bundle_id"]
         or manifest["analysis_id"] != source["analysis_id"]
         or manifest["fingerprint"]
@@ -457,8 +458,8 @@ async def _import(args: argparse.Namespace) -> None:
                     "findings_json": json.dumps(report["findings"]),
                     "evidence_json": json.dumps(context["facts"]),
                     "coverage_json": json.dumps(context["coverage"]),
-                    "model": CONFIG["model"],
-                    "model_revision": CONFIG["revision"],
+                    "model": manifest["config"]["model"],
+                    "model_revision": manifest["config"]["revision"],
                     "analysis_id": source["analysis_id"],
                     "input_sha256": saved["input_sha256"],
                     "report_sha256": digest(report),
