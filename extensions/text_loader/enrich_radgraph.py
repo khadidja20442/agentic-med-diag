@@ -25,6 +25,9 @@ from extensions.text_loader.community_summary_common import (
     write_json,
 )
 from extensions.text_loader.summarize_radgraph_local import CONFIG as LOCAL_CONFIG
+from extensions.text_loader.review_community_summaries import (
+    CONFIG as REVIEW_CONFIG, validate_review,
+)
 
 
 SOURCE = "iu_xray_reference_report"
@@ -406,7 +409,7 @@ async def _import(args: argparse.Namespace) -> None:
         or manifest["communities"] != len(inputs)
         or summary["communities"] != len(inputs)
         or manifest["review_status"] != "unreviewed"
-        or manifest["config"] not in (CONFIG, LOCAL_CONFIG)
+        or manifest["config"] not in (CONFIG, LOCAL_CONFIG, REVIEW_CONFIG)
         or manifest["input_bundle_id"] != source["bundle_id"]
         or manifest["analysis_id"] != source["analysis_id"]
         or manifest["fingerprint"]
@@ -439,6 +442,13 @@ async def _import(args: argparse.Namespace) -> None:
 
         report = saved["report"]
         validate_report(report, context)
+        if manifest["config"] == REVIEW_CONFIG:
+            validate_review(saved, context)
+            correction = manifest["correction"]
+            if (correction["input_bundle_id"] != source["bundle_id"]
+                or correction["fingerprint"] != digest({k: v for k, v in correction.items() if k != "fingerprint"})
+                or set(correction["parent_report_sha256"]) != set(source["files"])):
+                raise ValueError("Invalid correction lineage.")
 
         report_id = str(
             uuid5(
@@ -472,6 +482,27 @@ async def _import(args: argparse.Namespace) -> None:
 
     queries = _queries()
 
+    if manifest["config"] == REVIEW_CONFIG:
+        for row, (path, _) in zip(records, inputs, strict=True):
+            saved = read_json(output / "reports" / path.name)
+            row["props"].update(
+                report_type="llm_evidence_notes_v2",
+                audit_json=json.dumps(saved["audit"]),
+                validation_status=(
+                    "source_text_reviewed"
+                    if saved["audit"].get("source_review")
+                    else "machine_checked"
+                ),
+                source_review_scope=(
+                    saved["audit"].get("source_review", {}).get("scope", "")
+                ),
+                source_annotation_conflict=any(
+                    flag["kind"] == "source_annotation_disagreement"
+                    for flag in saved["audit"].get("source_review", {}).get("flags", [])
+                ),
+                correction_of=str(uuid5(NAMESPACE_URL, f"{correction['parent_fingerprint']}:{path.stem}")),
+                original_report_sha256=correction["parent_report_sha256"][path.stem],
+            )
     async with _client(args.graph) as client:
         _, params, current = await _snapshot(client, queries, args)
 
@@ -489,6 +520,10 @@ async def _import(args: argparse.Namespace) -> None:
         }
 
         async with client.transaction() as tx:
+            if manifest["config"] == REVIEW_CONFIG and await tx.run(
+                queries["review_parents"], **params, records=records
+            ) != [{"matched": len(records)}]:
+                raise ValueError("The active reports differ from the correction source.")
             await tx.run(queries["unlink_reports"], **params)
 
             if await tx.run(queries["reports"], **params, records=records) != [
