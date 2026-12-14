@@ -1,0 +1,104 @@
+"""Local same-origin research API. Default replay mode uses real saved artifacts only."""
+import io, json, os, threading, uuid, zipfile, re
+from functools import lru_cache
+from pathlib import Path
+from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from PIL import Image, UnidentifiedImageError
+from .core import LABELS, validate_vector, load_ids, evidence_from_archive, retrieve, report_prompt, citation_check, graph_view, extract
+
+ROOT=Path(__file__).resolve().parents[1]; app=FastAPI(title='MedGraphRAG research API'); lock=threading.Lock()
+Image.MAX_IMAGE_PIXELS=20_000_000
+
+def setting(name):
+    val=os.getenv(name)
+    if not val: raise RuntimeError(f'Missing {name}; see INTEGRATION.md')
+    p=Path(val); 
+    if not p.is_file(): raise RuntimeError(f'{name} file not found')
+    return p
+
+def partial_research(): return os.getenv('MEDGRAPH_PARTIAL_RESEARCH')=='1' and os.getenv('MEDGRAPH_MODE','replay')=='replay'
+
+@lru_cache(maxsize=1)
+def knowledge(): return evidence_from_archive(setting('MEDGRAPH_COMMUNITIES'),load_ids(setting('MEDGRAPH_TRAIN_IDS')),partial_research=partial_research())
+@lru_cache(maxsize=1)
+def ranker():
+    if not os.getenv('MEDGRAPH_GNN'): return None
+    from .graph_learning import Ranker
+    return Ranker(setting('MEDGRAPH_GNN'))
+@lru_cache(maxsize=1)
+def vision():
+    from .vision import Vision
+    return Vision(setting('MEDGRAPH_DENSENET'),setting('MEDGRAPH_THRESHOLDS'))
+@lru_cache(maxsize=1)
+def replay():
+    data={}
+    with zipfile.ZipFile(setting('MEDGRAPH_REPLAY')) as z:
+        for name in z.namelist():
+            if not re.fullmatch(r'(?:[^/]+/)*\d+\.json',name): continue
+            d=json.loads(z.read(name)); sid=str(d['study_id'])
+            if sid!=Path(name).stem or sid in data: raise ValueError('Duplicate or inconsistent replay study ID')
+            validate_vector(d['or_vector']); data[sid]=d
+    if not data: raise ValueError('No replay studies')
+    return data
+
+def error(e):
+    # Do not expose secrets or full tracebacks to the browser.
+    return HTTPException(503,'Required research artifacts or runtime are unavailable. Check local server logs and INTEGRATION.md.')
+
+def output(sid,vector,report,evidence,mode,**extra):
+    return {'study_id':sid,'mode':mode,'or_vector':vector,'report':report,'evidence':evidence,'citation_check':citation_check(report,evidence),'graph':graph_view(sid,vector,evidence),'warning':'Research prototype; predictions and other-study examples are not medical diagnoses.' + (' Partial community archive: pending drafts excluded.' if partial_research() else ''),'graph_learning_used':bool(ranker()),**extra}
+
+@app.get('/api/health')
+def health():
+    mode=os.getenv('MEDGRAPH_MODE','replay'); return {'mode':mode,'research_only':True,'partial_research':partial_research(),'configured':{k:bool(os.getenv(k)) for k in ['MEDGRAPH_COMMUNITIES','MEDGRAPH_TRAIN_IDS','MEDGRAPH_REPLAY','MEDGRAPH_DENSENET','MEDGRAPH_THRESHOLDS','MEDGRAPH_GNN']}}
+
+@app.get('/api/studies')
+def studies():
+    try: return {'study_ids':sorted(replay(),key=int)}
+    except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
+
+@app.get('/api/studies/{sid}')
+def study(sid:str):
+    try:
+        d=replay().get(sid)
+        if d is None: raise HTTPException(404,'Study not in saved artifacts')
+        vector=validate_vector(d['or_vector']); old=d.get('generated_report') or d.get('description')
+        if not old: raise ValueError('Missing original generated report')
+        query_text=' '.join(k for k,v in vector.items() if v) if d.get('source')=='saved_or_vector' else old
+        ev=retrieve(query_text,knowledge(),[k for k,v in vector.items() if v],exclude=sid,ranker=ranker()) if any(vector.values()) else []
+        # Stored GraphRAG citations refer to old evidence. Do not relabel as current.
+        return output(sid,vector,old,ev,'replay',historical_graphrag_report=d.get('graphrag_report'),report_kind=('Saved OR predictions rendered deterministically; not a generated radiology report' if d.get('source')=='saved_or_vector' else 'saved image + OR report; retrieved examples are newly ranked, not its citations'))
+    except HTTPException: raise
+    except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
+
+@app.post('/api/analyze')
+def analyze(file:UploadFile=File(...)):
+    if os.getenv('MEDGRAPH_MODE','replay')!='live': raise HTTPException(409,'Live analysis disabled; select an archived study instead')
+    raw=file.file.read(10*1024*1024+1)
+    if len(raw)>10*1024*1024: raise HTTPException(413,'Maximum image size: 10 MB')
+    try:
+        with Image.open(io.BytesIO(raw)) as im:
+            if im.format not in ('PNG','JPEG','WEBP') or im.width*im.height>20_000_000: raise ValueError('Unsupported image')
+            image=im.convert('RGB')
+    except (UnidentifiedImageError,ValueError,OSError,Image.DecompressionBombError): raise HTTPException(400,'Invalid PNG, JPEG or WebP image')
+    try:
+        with lock:
+            evbase=knowledge(); r=ranker(); model=vision(); pred=model.predict(image); v=pred['or_vector']; sid='upload-'+uuid.uuid4().hex
+            ev=retrieve(pred['image_only_report'],evbase,[k for k,x in v.items() if x],ranker=r) if any(v.values()) else []
+            report=model.generate(image,report_prompt(v,ev))
+        return output(sid,v,report,ev,'live',predictions=pred,report_kind='generated GraphRAG research draft')
+    except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
+
+class Question(BaseModel):
+    question:str=Field(min_length=1,max_length=1500)
+
+@app.post('/api/query')
+def query(q:Question):
+    try:
+        ev=retrieve(q.question,knowledge(),ranker=ranker()); return {'answer':('Relevant reference excerpts are listed below. These are other-study examples, not a patient-specific answer.' if ev else 'No supported matching evidence found. The system abstains.'),'evidence':ev,'mode':'extractive retrieval','warning':'Research only; no clinical diagnosis.' + (' Partial community archive: pending drafts excluded.' if partial_research() else '')}
+    except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
+
+# Same origin, no CORS; start with loopback host only.
+if (ROOT/'frontend').is_dir(): app.mount('/',StaticFiles(directory=ROOT/'frontend',html=True),name='frontend')

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: blob: file:; font-src 'self' data: file:; media-src 'self' file: blob:; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="color-scheme" content="dark"><meta name="theme-color" content="#081329"><title>MedGraphRAG · Home</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+  <script defer src="assets/live-background.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="is-home">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-head">
+  <a class="identity" href="#atlas" aria-label="MedGraphRAG home"><img src="assets/logo.svg" alt=""><span>MedGraph<span class="gold-text">RAG</span></span></a>
+  <nav aria-label="Main navigation">
+    <a data-nav="atlas" href="#atlas" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg><span>Home</span></a>
+    <a data-nav="room" href="#room"><span>Reading Room</span></a>
+    <a data-nav="review" href="#review"><span>Study Review</span></a>
+    <a data-nav="graph" href="#graph"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6M7 6h10M7 18h10"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/></svg><span>Knowledge Graph</span></a>
+    <a data-nav="query" href="#query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/></svg><span>Query</span></a>
+    <a data-nav="about" href="#about"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7h.01"/></svg><span>About</span></a>
+  </nav>
+  <div class="header-actions">
+    <button id="motion-toggle" class="icon-control" type="button" aria-label="Pause background animation" title="Pause background animation" aria-pressed="false"><span id="motion-pause"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg></span><span id="motion-play" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 15 9-15 9z"/></svg></span></button>
+    <a class="icon-control workspace-control" href="#room" aria-label="Open reading room" title="Open reading room"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" fill="currentColor" stroke="none"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z" fill="currentColor" stroke="none"/></svg></a>
+  </div>
+</header>
+<main id="content" tabindex="-1">
+  <section class="hero" id="atlas" data-page aria-labelledby="atlas-title">
+    <div class="hero-media" aria-hidden="true">
+      <div class="cinematic-scene">
+        <img alt="" id="art" src="assets/media/hero-lungs.webp"/>
+        <canvas id="lungs" width="848" height="745"></canvas>
+        <svg viewBox="0 0 1648 928" aria-hidden="true">
+          <defs><filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter><radialGradient id="dot"><stop stop-color="#fffef3"/><stop offset=".23" stop-color="#fff2c6"/><stop offset=".58" stop-color="#ffc16b" stop-opacity=".65"/><stop offset="1" stop-color="#ffab54" stop-opacity="0"/></radialGradient></defs>
+          <g id="paths" fill="none" stroke="none">
+            <path d="M -15 231 C 188 240 290 207 414 114 S 542 31 650 -8"/>
+            <path d="M 0 823 C 160 755 270 729 386 747 S 674 794 822 846 S 1060 902 1252 855 S 1500 739 1658 663"/>
+            <path d="M 0 884 C 110 784 256 757 382 789 S 616 858 770 821"/>
+            <path d="M 814 604 C 749 571 746 524 786 487 S 866 439 941 409"/>
+            <path d="M 1290 606 C 1440 586 1575 545 1660 491"/>
+            <path d="M 1083 819 C 1285 809 1470 733 1660 624"/>
+            <path d="M 862 212 C 945 132 1063 96 1196 100"/>
+          </g><g id="lights"></g>
+        </svg>
+      </div>
+    </div>
+    <button class="home-motion" id="home-motion" type="button" aria-pressed="false" aria-label="Pause ambient animation"><span aria-hidden="true">Ⅱ</span><span class="sr-only">Pause ambient animation</span></button>
+    <div class="hero-copy">
+      <span class="hero-kicker">MULTIMODAL CLINICAL AI</span>
+      <h1 id="atlas-title" tabindex="-1">MedGraph<span class="gold-text">RAG</span></h1>
+      <div class="hero-rule" aria-hidden="true"><svg viewBox="0 0 610 50" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="ecgGold"><stop stop-color="#ffcb81" stop-opacity="0"/><stop offset=".3" stop-color="#ffd698"/><stop offset=".67" stop-color="#ffd698"/><stop offset="1" stop-color="#ffcb81" stop-opacity="0"/></linearGradient></defs><path d="M0 25 H173 l7 -7 6 8 8 -25 8 46 9 -23 7 0 9 -15 6 29 8 -18 7 5 H610" fill="none" stroke="url(#ecgGold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <p>A Multimodal Clinical Decision Support System<br class="desktop-break"> with <strong>Knowledge Graph</strong> and <strong>Graph Learning</strong></p>
+      <div class="hero-actions">
+        <a class="hero-button hero-primary" href="#room"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 15 9-15 9z"/></svg><span>Try the System</span></a>
+        <a class="hero-button hero-secondary" href="#about"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-3-2-6-2-10-1v16c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1v16"/></svg><span>Learn More</span></a>
+      </div>
+    </div>
+  </section>
+  <section class="room" id="room" data-page hidden aria-labelledby="room-title">
+    <div class="workspace-nav" aria-label="Workspace views"><a href="#atlas">← Home</a><a href="#room" aria-current="page">Reading room</a><a href="#review">Study review</a><a href="#graph">Knowledge graph</a><a href="#query">Clinical query</a></div>
+    <div class="room-head"><h2 id="room-title" tabindex="-1">Reading room</h2><span id="study-state">No image selected</span></div>
+    <div class="desk">
+      <section class="image-side" aria-labelledby="image-title">
+        <div class="section-head"><h3 id="image-title">Source image</h3><span class="frame-label">X-ray</span></div>
+        <div id="stage" class="stage">
+          <div id="empty" class="empty">
+            <div class="film" aria-hidden="true"><div></div><i></i><b></b></div>
+            <h4>Drop a chest X-ray here</h4>
+            <p>PNG, JPG or WebP</p>
+            <button class="primary" id="choose" type="button"><span>Choose image</span><span class="plus" aria-hidden="true"></span></button>
+          </div>
+          <div id="loaded" class="loaded" hidden>
+            <button id="enlarge" class="image-open" aria-label="Enlarge selected image"><img id="preview" alt="Selected chest X-ray"><span class="expand-glyph" aria-hidden="true">⤢</span></button>
+          </div>
+        </div>
+        <input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <div class="filebar" id="filebar" hidden><div class="file-details"><strong id="filename"></strong><small id="dimensions"></small></div><button class="text-action" id="replace">Replace</button><button class="text-action remove" id="remove">Remove</button></div>
+        <p class="error" role="alert" id="error"></p>
+      </section>
+      <aside class="context">
+        <h3>Study review</h3>
+        <p>Open the review to see the description and findings for the selected image when they become available.</p>
+        <button class="primary" id="analyze-study" type="button" disabled>Analyze image</button><p id="analysis-status" role="status" class="query-status"></p><label for="archive-study">Archived study (replay mode)</label><select id="archive-study" class="integration-select"><option value="">Load archived studies</option></select><button class="text-action" id="replay-study" type="button" disabled>Open archived study</button><a class="entry" href="#review"><span>Open study review</span><span class="entry-arrow" aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  </section>
+  <section class="room" id="review" data-page hidden aria-labelledby="review-title">
+    <div class="workspace-nav" aria-label="Workspace views"><a href="#atlas">← Home</a><a href="#room">Reading room</a><a href="#review" aria-current="page">Study review</a><a href="#graph">Knowledge graph</a><a href="#query">Clinical query</a></div>
+    <div class="room-head"><h2 id="review-title" tabindex="-1">Study review</h2></div>
+    <div class="desk review-desk">
+      <section class="output-side" aria-label="Review output">
+        <div class="tabs" role="tablist" aria-label="Study review sections">
+          <button id="tab-description" role="tab" aria-selected="true" aria-controls="pane-description">Description</button>
+          <button id="tab-findings" role="tab" aria-selected="false" aria-controls="pane-findings" tabindex="-1">Findings</button>
+          <span class="tab-line" aria-hidden="true"></span>
+        </div>
+        <div class="panes">
+          <div id="pane-description" role="tabpanel" aria-labelledby="tab-description" tabindex="0"><div class="result-art paper" aria-hidden="true"><i></i><b></b></div><h4>No description yet</h4><p>The image description will appear here.</p></div>
+          <div hidden id="pane-findings" role="tabpanel" aria-labelledby="tab-findings" tabindex="0"><div class="result-art findings" aria-hidden="true"><i></i><b></b><em></em></div><h4>No findings available</h4><p>Findings for the selected image will appear here.</p></div>
+        </div>
+      </section>
+      <aside class="context">
+        <h3>Source image</h3>
+        <img id="review-image" alt="Selected chest X-ray" hidden>
+        <p id="review-source">No image selected</p>
+        <a class="entry" href="#room"><span>Open reading room</span><span class="entry-arrow" aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  </section>
+  <section class="room" id="graph" data-page hidden aria-labelledby="graph-title">
+    <div class="workspace-nav" aria-label="Workspace views"><a href="#atlas">← Home</a><a href="#room">Reading room</a><a href="#review">Study review</a><a href="#graph" aria-current="page">Knowledge graph</a><a href="#query">Clinical query</a></div>
+    <div class="room-head"><h2 id="graph-title" tabindex="-1">Knowledge graph</h2></div>
+    <div class="graph-space" id="graph-results">
+      <div class="result-art network" aria-hidden="true"><i></i><b></b><em></em></div>
+      <h3>No study graph yet</h3>
+      <p>Connections between the image, its description and findings will appear here.</p>
+      <a class="entry" href="#review"><span>Open study review</span><span class="entry-arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  <section class="room" id="query" data-page hidden aria-labelledby="query-title">
+    <div class="workspace-nav" aria-label="Workspace views"><a href="#atlas">← Home</a><a href="#room">Reading room</a><a href="#review">Study review</a><a href="#graph">Knowledge graph</a><a href="#query" aria-current="page">Clinical query</a></div>
+    <div class="room-head"><h2 id="query-title" tabindex="-1">Clinical query</h2><span>Research workspace</span></div>
+    <div class="desk query-desk">
+      <section class="surface query-card" aria-labelledby="question-label">
+        <h3 id="question-label">Explore a clinical question</h3>
+        <p>Prepare a question for graph-grounded retrieval and reasoning.</p>
+        <label for="question">Your question</label>
+        <textarea id="question" rows="6" placeholder="Enter a clinical research question…"></textarea>
+        <div class="query-actions"><button class="primary" id="ask-question" type="button" disabled>Retrieve evidence</button><button class="text-action" id="copy-question" type="button" disabled>Copy question</button><button class="text-action" id="clear-question" type="button">Clear</button></div>
+        <p id="query-status" role="status" class="query-status">Connect to the local research API.</p><div id="query-result" class="integration-result" aria-live="polite"></div>
+      </section>
+      <aside class="context"><h3>Evidence workspace</h3><p>Use the reading room to select a medical image, then explore the study review and knowledge graph. A connected backend is required to retrieve evidence and produce an answer.</p><a class="entry" href="#room"><span>Open reading room</span><span class="entry-arrow" aria-hidden="true">→</span></a></aside>
+    </div>
+  </section>
+  <section class="room about" id="about" data-page hidden aria-labelledby="about-title">
+    <div class="room-head"><h2 id="about-title" tabindex="-1">Connected medical intelligence</h2></div>
+    <p class="about-intro">MedGraphRAG explores a multimodal approach to clinical decision support by connecting medical images, clinical text and structured knowledge.</p>
+    <div class="pillars">
+      <article class="surface"><span class="step-number">01</span><h3>Multimodal data</h3><p>Bring clinical reports and medical images into a shared workspace.</p></article>
+      <article class="surface"><span class="step-number">02</span><h3>Knowledge graph</h3><p>Represent medical entities and the relationships between them.</p></article>
+      <article class="surface"><span class="step-number">03</span><h3>Graph learning</h3><p>Explore learned graph representations for retrieval and reasoning.</p></article>
+    </div>
+    <div class="surface about-note"><h3>Research prototype</h3><p>This research interface supports the local API, archived study replay, and optional live GPU analysis. It is not a validated diagnostic tool.</p><a class="entry" href="#room"><span>Explore the workspace</span><span class="entry-arrow" aria-hidden="true">→</span></a></div>
+  </section>
+</main>
+<dialog id="viewer" aria-labelledby="viewer-title"><div class="viewer-shell"><div class="viewer-top"><strong id="viewer-title">Image preview</strong><button id="close-view" aria-label="Close preview">Close <span aria-hidden="true">×</span></button></div><img id="full-image" alt="Enlarged view of the selected image"></div></dialog>
+<div class="sr-only" role="status" aria-live="polite" id="status"></div>
+</body>
+</html>

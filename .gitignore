@@ -209,3 +209,11 @@ data/iu/radgraph_v1/
 data/iu/finalization_v1/
 data/iu/enrichment_v1/
 iu_reports_for_review_*.zip
+
+# MedGraphRAG local research artifacts
+.venv-medgraph/
+MedGraphRAG_data_and_weights.zip
+MedGraphRAG_real_data_results.zip
+MedGraphRAG_integration_overlay.zip
+REAL_DATA_RESULTS_private.md
+frontend/assets/fonts/*.woff
