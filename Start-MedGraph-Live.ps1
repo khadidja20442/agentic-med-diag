@@ -3,6 +3,7 @@ Set-Location $PSScriptRoot
 $py = Join-Path $PSScriptRoot '.venv-medgraph\Scripts\python.exe'
 if (-not (Test-Path $py)) { throw 'Create the separate .venv-medgraph environment first.' }
 $env:MEDGRAPH_MODE='live'
+$env:MEDGRAPH_VISION_BACKEND='gpu'
 $env:MEDGRAPH_PARTIAL_RESEARCH='0'
 $env:MEDGRAPH_TRAIN_EVIDENCE='data/medgraph/train_evidence.json'
 $env:MEDGRAPH_TRAIN_IDS='data/medgraph/splits/train_ids.txt'

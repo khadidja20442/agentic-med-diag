@@ -1,0 +1,11 @@
+# Local CPU + GGUF (Windows research prototype)
+This is an additional backend, not a replacement for the GPU experiment. No clinical validation or speed guarantee. Quantization can change predictions; reevaluate against the GPU baseline. Use only de-identified research images.
+
+1. Close unused applications and stop unneeded Docker containers normally. Target at least 8 GiB available RAM (heuristic, not a guarantee). Keep adequate disk space.
+2. Download a Windows x64 CPU release from https://github.com/ggml-org/llama.cpp/releases . Extract the entire archive, including DLLs, so llama-server.exe is directly in %LOCALAPPDATA%\MedGraphRAG\llama.cpp.
+3. Accept applicable MedGemma terms, then obtain medgemma-4b-it-Q4_K_M.gguf and mmproj-F16.gguf from the same repository/revision at https://huggingface.co/unsloth/medgemma-4b-it-GGUF/tree/main . Put both directly in %LOCALAPPDATA%\MedGraphRAG\models. Do not commit the weights. If access requires authentication, use the Hugging Face website or local HF CLI login, never put tokens into Git.
+4. In the project root, install CPU torchvision in the existing environment: .\.venv-medgraph\Scripts\python.exe -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu . Keep the existing replay artifacts and supplemental train_evidence.json and replay_components.json. Do not install transformers for this adapter.
+5. In one PowerShell terminal run .\Start-MedGemma-CPU.ps1 . Keep it open. In another terminal check Invoke-RestMethod http://127.0.0.1:8081/health (status ok), then run .\Start-MedGraph-CPU.ps1 . Open http://127.0.0.1:8000 . The UI says Live CPU · GGUF session. Test with 1088.png or another de-identified image; inspect the report, predictions, citations and graph. Both servers are loopback-only. Do not forward ports. Stop with Ctrl+C in each terminal.
+6. GPU and Replay launchers remain available. CPU inference has not been verified on the target laptop. The model receives the image twice, and runtime can be slow. Do not treat the CPU results as identical to the Kaggle results.
+
+Optional flags: Start-MedGemma-CPU.ps1 accepts -RuntimeDir, -ModelDir and -Threads. Defaults are 4 threads, 4096 context, one request slot, zero GPU layers.

@@ -22,3 +22,7 @@ The original community archive remains incomplete (11 pending summaries). The ne
 The supplemental components derive from the actual IU_OR_fusion_val_test.csv, with study/split/OR checks against all 286 saved records. No individual predictions are inferred from OR alone. Missing components in legacy data display as unavailable. New reports are generated only in live mode and formatted using model-provided FINDINGS and IMPRESSION sections. Archived vector summaries are not generated reports. The graph visualizes actual prediction/evidence edges, not the entire Neo4j database or new clinical facts.
 
 Reproduce the supplemental artifacts with `python -m medgraph_app.live_evidence --radgraph <radgraph_v1.zip> --train-ids <train_ids.txt> --fusion <IU_OR_fusion_val_test.csv> --replay <or_replay.zip> --output <private_directory>`.
+
+## Local CPU alternative
+
+See [LOCAL_CPU_GUIDE.md](LOCAL_CPU_GUIDE.md). The separate GGUF backend does not require CUDA or change the original GPU workflow.

@@ -46,9 +46,17 @@ def ranker():
     if not os.getenv('MEDGRAPH_GNN'): return None
     from .graph_learning import Ranker
     return Ranker(setting('MEDGRAPH_GNN'))
+def vision_backend():
+    backend=os.getenv('MEDGRAPH_VISION_BACKEND','gpu')
+    if backend not in ('gpu','gguf'): raise RuntimeError('Unknown MEDGRAPH_VISION_BACKEND')
+    return backend
+
 @lru_cache(maxsize=1)
 def vision():
-    from .vision import Vision
+    if vision_backend()=='gguf':
+        from .vision_gguf import GGUFVision as Vision
+    else:
+        from .vision import Vision
     return Vision(setting('MEDGRAPH_DENSENET'),setting('MEDGRAPH_THRESHOLDS'))
 @lru_cache(maxsize=1)
 def replay():
@@ -71,7 +79,7 @@ def output(sid,vector,report,evidence,mode,**extra):
 
 @app.get('/api/health')
 def health():
-    mode=os.getenv('MEDGRAPH_MODE','replay'); return {'mode':mode,'evidence_source':evidence_source(),'research_only':True,'partial_research':partial_research(),'configured':{k:bool(os.getenv(k)) for k in ['MEDGRAPH_COMMUNITIES','MEDGRAPH_TRAIN_IDS','MEDGRAPH_REPLAY','MEDGRAPH_DENSENET','MEDGRAPH_THRESHOLDS','MEDGRAPH_GNN']}}
+    mode=os.getenv('MEDGRAPH_MODE','replay'); return {'mode':mode,'vision_backend':vision_backend() if mode=='live' else None,'evidence_source':evidence_source(),'research_only':True,'partial_research':partial_research(),'configured':{k:bool(os.getenv(k)) for k in ['MEDGRAPH_COMMUNITIES','MEDGRAPH_TRAIN_IDS','MEDGRAPH_REPLAY','MEDGRAPH_DENSENET','MEDGRAPH_THRESHOLDS','MEDGRAPH_GNN']}}
 
 @app.get('/api/studies')
 def studies():
@@ -116,7 +124,7 @@ def analyze(file:UploadFile=File(...)):
             evbase=knowledge(); r=ranker(); model=vision(); pred=model.predict(image); v=pred['or_vector']; sid='upload-'+uuid.uuid4().hex
             ev=retrieve(pred['image_only_report'],evbase,[k for k,x in v.items() if x],ranker=r) if any(v.values()) else []
             report=model.generate(image,report_prompt(v,ev))
-        return output(sid,v,report,ev,'live',predictions=pred,report_kind='generated GraphRAG research draft')
+        return output(sid,v,report,ev,'live',predictions=pred,vision_backend=vision_backend(),vision_model=model.model_id,report_kind='generated GraphRAG research draft (quantized CPU)' if vision_backend()=='gguf' else 'generated GraphRAG research draft')
     except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
 
 class Question(BaseModel):
