@@ -269,7 +269,7 @@
   const paneDescription = $('pane-description'), paneFindings = $('pane-findings'), graphResults = $('graph-results');
   const initial = [paneDescription.innerHTML,paneFindings.innerHTML,graphResults.innerHTML];
   const modeSelect=$('execution-mode');
-  const chosenMode=()=>apiMode==='unified'?modeSelect.value:apiMode;
+  const chosenMode=()=>apiMode==='unified'?(modeSelect.querySelector('input:checked')?.value||'local'):apiMode;
   const canAnalyze=()=>chosenMode()==='live'||(chosenMode()==='kaggle'&&kaggleReady)||(chosenMode()==='local'&&localReady);
   function syncAnalysis(){analyzeButton.disabled=analyzing||!canAnalyze()||!current;replayButton.disabled=analyzing||!apiMode||!archiveSelect.value;$('import-kaggle').disabled=analyzing;modeSelect.disabled=analyzing;$('refresh-runtime').disabled=analyzing;$('choose').disabled=analyzing;$('replace').disabled=analyzing;$('remove').disabled=analyzing;}
   function modeMessage(){
