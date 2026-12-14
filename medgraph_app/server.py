@@ -57,6 +57,8 @@ def vision():
         from .vision_gguf import GGUFVision as Vision
     else:
         from .vision import Vision
+    if vision_backend()=='gpu' and os.getenv('MEDGRAPH_MEDGEMMA_PATH'):
+        return Vision(setting('MEDGRAPH_DENSENET'),setting('MEDGRAPH_THRESHOLDS'),model_id=os.environ['MEDGRAPH_MEDGEMMA_PATH'])
     return Vision(setting('MEDGRAPH_DENSENET'),setting('MEDGRAPH_THRESHOLDS'))
 @lru_cache(maxsize=1)
 def replay():
@@ -79,7 +81,9 @@ def output(sid,vector,report,evidence,mode,**extra):
 
 @app.get('/api/health')
 def health():
-    mode=os.getenv('MEDGRAPH_MODE','replay'); return {'mode':mode,'vision_backend':vision_backend() if mode=='live' else None,'evidence_source':evidence_source(),'research_only':True,'partial_research':partial_research(),'configured':{k:bool(os.getenv(k)) for k in ['MEDGRAPH_COMMUNITIES','MEDGRAPH_TRAIN_IDS','MEDGRAPH_REPLAY','MEDGRAPH_DENSENET','MEDGRAPH_THRESHOLDS','MEDGRAPH_GNN']}}
+    mode=os.getenv('MEDGRAPH_MODE','replay');
+    from .kaggle_batch import ready
+    return {'mode':mode,'kaggle_ready':ready() if mode=='kaggle' else False,'vision_backend':vision_backend() if mode=='live' else None,'evidence_source':evidence_source(),'research_only':True,'partial_research':partial_research(),'configured':{k:bool(os.getenv(k)) for k in ['MEDGRAPH_COMMUNITIES','MEDGRAPH_TRAIN_IDS','MEDGRAPH_REPLAY','MEDGRAPH_DENSENET','MEDGRAPH_THRESHOLDS','MEDGRAPH_GNN']}}
 
 @app.get('/api/studies')
 def studies():
@@ -111,7 +115,8 @@ def study(sid:str):
 
 @app.post('/api/analyze')
 def analyze(file:UploadFile=File(...)):
-    if os.getenv('MEDGRAPH_MODE','replay')!='live': raise HTTPException(409,'Live analysis disabled; select an archived study instead')
+    mode=os.getenv('MEDGRAPH_MODE','replay')
+    if mode not in ('live','kaggle'): raise HTTPException(409,'Live analysis disabled; select an archived study instead')
     raw=file.file.read(10*1024*1024+1)
     if len(raw)>10*1024*1024: raise HTTPException(413,'Maximum image size: 10 MB')
     try:
@@ -119,6 +124,10 @@ def analyze(file:UploadFile=File(...)):
             if im.format not in ('PNG','JPEG','WEBP') or im.width*im.height>20_000_000: raise ValueError('Unsupported image')
             source_mime=Image.MIME[im.format]; image=im.convert('RGB')
     except (UnidentifiedImageError,ValueError,OSError,Image.DecompressionBombError): raise HTTPException(400,'Invalid PNG, JPEG or WebP image')
+    if mode=='kaggle':
+        from .kaggle_batch import start
+        try: return start(raw,source_mime)
+        except RuntimeError as e: raise HTTPException(409,str(e)) from e
     try:
         with lock:
             evbase=knowledge(); r=ranker(); model=vision(); pred=model.predict(image); v=pred['or_vector']; sid='upload-'+uuid.uuid4().hex
@@ -126,6 +135,13 @@ def analyze(file:UploadFile=File(...)):
             report=model.generate(image,report_prompt(v,ev))
         return output(sid,v,report,ev,'live',predictions=pred,image_sha256=hashlib.sha256(raw).hexdigest(),image_mime=source_mime,vision_backend=vision_backend(),vision_model=model.model_id,report_kind='generated GraphRAG research draft (quantized CPU)' if vision_backend()=='gguf' else 'generated GraphRAG research draft')
     except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
+
+@app.get('/api/jobs/{job}')
+def job_status(job:str):
+    if os.getenv('MEDGRAPH_MODE')!='kaggle': raise HTTPException(404,'Kaggle mode disabled')
+    from .kaggle_batch import get_job
+    try: return get_job(job)
+    except FileNotFoundError: raise HTTPException(404,'Unknown job')
 
 class Question(BaseModel):
     question:str=Field(min_length=1,max_length=1500)
