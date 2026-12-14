@@ -14,7 +14,8 @@ if (Test-Path 'data/medgraph/train_evidence.json') { $env:MEDGRAPH_TRAIN_EVIDENC
 Remove-Item Env:MEDGRAPH_REPLAY_COMPONENTS -ErrorAction SilentlyContinue
 if (Test-Path 'data/medgraph/replay_components.json') { $env:MEDGRAPH_REPLAY_COMPONENTS='data/medgraph/replay_components.json' }
 $env:MEDGRAPH_THRESHOLDS='data/medgraph/stage1_validation_predictions.npz'
-foreach ($f in @($env:MEDGRAPH_COMMUNITIES,$env:MEDGRAPH_TRAIN_IDS,$env:MEDGRAPH_REPLAY,$env:MEDGRAPH_GNN)) { if (-not (Test-Path $f)) { throw "Missing artifact: $f" } }
+$evidenceFile = if ($env:MEDGRAPH_TRAIN_EVIDENCE) { $env:MEDGRAPH_TRAIN_EVIDENCE } else { $env:MEDGRAPH_COMMUNITIES }
+foreach ($f in @($evidenceFile,$env:MEDGRAPH_TRAIN_IDS,$env:MEDGRAPH_REPLAY,$env:MEDGRAPH_GNN)) { if (-not (Test-Path $f)) { throw "Missing artifact: $f" } }
 if (-not (Test-Path 'frontend/assets')) { Write-Warning 'Original frontend assets missing. Extract frontend(3).zip assets before opening the UI.' }
-Write-Host 'Research replay. Open http://127.0.0.1:8000. New-image analysis requires live GPU mode.'
+Write-Host 'Research replay. Open http://127.0.0.1:8000. Import private Kaggle GPU result packages from Reading room.'
 & $py -m uvicorn medgraph_app.server:app --host 127.0.0.1 --port 8000

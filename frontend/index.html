@@ -87,7 +87,7 @@
         <p id="analysis-status" role="status" class="integration-status"></p>
         <div class="kaggle-import">
           <h3>Results from Kaggle</h3>
-          <p>Import a private JSON result exported after GPU inference. This displays saved output, not a new analysis.</p>
+          <p>Open your private Kaggle notebook, analyze an image, then download and import its JSON package. The package contains the report, predictions, evidence and original image. Older result-only JSON files also work.</p>
           <input id="kaggle-json" type="file" accept=".json,application/json" hidden>
           <button class="primary integration-action" id="import-kaggle" type="button">Import Kaggle Results</button>
           <p id="import-status" role="status" class="integration-status"></p>
@@ -127,6 +127,8 @@
         <h3>Source image</h3>
         <img id="review-image" alt="Study chest X-ray" hidden>
         <p id="review-source">No image selected</p>
+        <button class="primary integration-action" id="download-result" type="button" disabled>Download result</button>
+        <button class="text-action" id="clear-review" type="button">Clear review</button>
         <a class="entry" href="#room"><span>Open reading room</span><span class="entry-arrow" aria-hidden="true">→</span></a>
       </aside>
     </div>

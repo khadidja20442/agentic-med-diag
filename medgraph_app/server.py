@@ -1,5 +1,5 @@
 """Local same-origin research API. Default replay mode uses real saved artifacts only."""
-import io, json, os, threading, uuid, zipfile, re
+import io, json, os, threading, uuid, zipfile, re, hashlib
 from functools import lru_cache
 from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, HTTPException
@@ -117,14 +117,14 @@ def analyze(file:UploadFile=File(...)):
     try:
         with Image.open(io.BytesIO(raw)) as im:
             if im.format not in ('PNG','JPEG','WEBP') or im.width*im.height>20_000_000: raise ValueError('Unsupported image')
-            image=im.convert('RGB')
+            source_mime=Image.MIME[im.format]; image=im.convert('RGB')
     except (UnidentifiedImageError,ValueError,OSError,Image.DecompressionBombError): raise HTTPException(400,'Invalid PNG, JPEG or WebP image')
     try:
         with lock:
             evbase=knowledge(); r=ranker(); model=vision(); pred=model.predict(image); v=pred['or_vector']; sid='upload-'+uuid.uuid4().hex
             ev=retrieve(pred['image_only_report'],evbase,[k for k,x in v.items() if x],ranker=r) if any(v.values()) else []
             report=model.generate(image,report_prompt(v,ev))
-        return output(sid,v,report,ev,'live',predictions=pred,vision_backend=vision_backend(),vision_model=model.model_id,report_kind='generated GraphRAG research draft (quantized CPU)' if vision_backend()=='gguf' else 'generated GraphRAG research draft')
+        return output(sid,v,report,ev,'live',predictions=pred,image_sha256=hashlib.sha256(raw).hexdigest(),image_mime=source_mime,vision_backend=vision_backend(),vision_model=model.model_id,report_kind='generated GraphRAG research draft (quantized CPU)' if vision_backend()=='gguf' else 'generated GraphRAG research draft')
     except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
 
 class Question(BaseModel):

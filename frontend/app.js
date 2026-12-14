@@ -263,12 +263,15 @@
   }
 
   // Same-origin research API. Archive and fresh analysis are separate workflows.
-  let apiMode = null, analyzing = false, requestVersion = 0, archiveIds = [];
+  let apiMode = null, analyzing = false, requestVersion = 0, archiveIds = [], reviewBlobUrl = null, reviewExport = null;
   const analyzeButton = $('analyze-study'), replayButton = $('replay-study'), archiveSelect = $('archive-study');
   const paneDescription = $('pane-description'), paneFindings = $('pane-findings'), graphResults = $('graph-results');
   const initial = [paneDescription.innerHTML,paneFindings.innerHTML,graphResults.innerHTML];
   function syncAnalysis(){analyzeButton.disabled = analyzing || apiMode !== 'live' || !current; replayButton.disabled = analyzing || !apiMode || !archiveSelect.value; $('import-kaggle').disabled=analyzing;}
-  function clearResults(){++requestVersion;paneDescription.innerHTML=initial[0];paneFindings.innerHTML=initial[1];graphResults.innerHTML=initial[2];$('result-mode').textContent='No result selected';$('analysis-status').textContent=apiMode==='replay'?'Live analysis requires a configured CPU or GPU session.':apiMode==='live'?'Select an image and run analysis.':'';}
+  function clearResults(){++requestVersion;releaseReview();paneDescription.innerHTML=initial[0];paneFindings.innerHTML=initial[1];graphResults.innerHTML=initial[2];$('result-mode').textContent='No result selected';$('analysis-status').textContent=apiMode==='replay'?'Analyze in Kaggle and import the result package.':apiMode==='live'?'Select an image and run analysis.':'';}
+  function releaseReview(){if(reviewBlobUrl)URL.revokeObjectURL(reviewBlobUrl);reviewBlobUrl=null;reviewExport=null;$('download-result').disabled=true;}
+  $('download-result').addEventListener('click',()=>{if(!reviewExport)return;const url=URL.createObjectURL(new Blob([JSON.stringify(reviewExport,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='medgraphrag-result.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+  $('clear-review').addEventListener('click',()=>{clearResults();$('review-image').hidden=true;$('review-image').removeAttribute('src');$('review-source').textContent='No result selected';location.hash='room';});
   function add(parent, tag, value, cls){const el=document.createElement(tag); if(cls)el.className=cls;el.textContent=value;parent.append(el);return el;}
   const endpoint=path=>new URL(path.replace(/^\/+/,''),location.href).href;
   async function api(path,options){const res=await fetch(endpoint(path),options);let body;try{body=await res.json();}catch{throw new Error('API returned an invalid response. Check server logs.');}if(!res.ok)throw new Error(typeof body.detail==='string'?body.detail:'Request failed');return body;}
@@ -288,7 +291,7 @@
   }
   function renderResult(d){paneDescription.replaceChildren();$('result-mode').textContent=d.imported_kaggle?'Imported Kaggle GPU result':d.mode==='live'?(d.vision_backend==='gguf'?'New image · CPU GGUF research draft':'New image · GPU research draft'):`Archived study ${d.study_id} · saved predictions`;const summary=add(paneDescription,'div','','result-summary');add(summary,'h4',d.imported_kaggle?'Imported GPU research report':d.mode==='live'?'Graph-grounded research report':'Saved study summary');add(summary,'p',d.warning,'result-notice');const positives=Object.entries(d.or_vector).filter(([,v])=>v).map(([k])=>nice(k));add(summary,'p',`OR candidates: ${positives.join(', ')||'None predicted'}.`);if(d.mode==='live'){renderReport(summary,d.report);if(d.citation_check?.missing)add(summary,'p','Retrieved examples are available but no explicit evidence identifiers were generated.','result-notice');if(d.citation_check?.unknown?.length)add(summary,'p','Warning: unsupported citation identifiers: '+d.citation_check.unknown.join(', '),'result-notice');if(d.predictions?.image_only_report){const detail=add(summary,'details','');add(detail,'summary','MedGemma image-only draft');renderReport(detail,d.predictions.image_only_report);}}else if(d.report_kind?.startsWith('Saved OR predictions')){add(summary,'p','No generated radiology report is available for this archived study. The Findings tab shows the saved model outputs.','result-notice');}else{add(summary,'h4','Previously generated report');renderReport(summary,d.report);}if(d.historical_graphrag_report){add(summary,'h4','Historical GraphRAG draft');renderReport(summary,d.historical_graphrag_report);}add(summary,'p',`Learned ranking: ${d.graph_learning_used?'available':'disabled'} · Evidence: ${d.evidence_source==='train_radgraph_relation'?'training-only RadGraph relations':'community source excerpts'}`,'result-notice');
     paneFindings.replaceChildren();add(paneFindings,'h4','Model comparison');renderModels(d);add(paneFindings,'h4','Retrieved reference examples');evidenceList(paneFindings,d.evidence);renderGraph(d);selectTab($('tab-description'));}
-  async function runAnalysis(replayMode){if(analyzing||(!replayMode&&(apiMode!=='live'||!current))||(replayMode&&!archiveSelect.value))return;const status=$(replayMode?'archive-status':'analysis-status');const sid=archiveSelect.value;const image=current;const token=++requestVersion;analyzing=true;syncAnalysis();status.textContent=replayMode?'Retrieving saved results…':'Running live models and graph retrieval…';try{let result;if(replayMode){result=await api('/api/studies/'+encodeURIComponent(sid));}else{const form=new FormData();form.append('file',image.file);result=await api('/api/analyze',{method:'POST',body:form});}if(token!==requestVersion)return;const reviewImage=$('review-image');reviewImage.onerror=null;if(replayMode){$('review-source').textContent='Archived study '+result.study_id+(result.archive_image_available?' · original image':' · original image unavailable');reviewImage.hidden=!result.archive_image_available;reviewImage.removeAttribute('src');if(result.archive_image_available){reviewImage.onerror=()=>{reviewImage.hidden=true;$('review-source').textContent='Archived study '+result.study_id+' · image could not be loaded';};reviewImage.src=endpoint('/api/studies/'+encodeURIComponent(result.study_id)+'/image');}}else{$('review-source').textContent=image.name;reviewImage.src=image.url;reviewImage.hidden=false;}renderResult(result);status.textContent='Research results ready.';location.hash='review';}catch(e){if(token===requestVersion)status.textContent=e.message;}finally{analyzing=false;syncAnalysis();}}
+  async function runAnalysis(replayMode){if(analyzing||(!replayMode&&(apiMode!=='live'||!current))||(replayMode&&!archiveSelect.value))return;const status=$(replayMode?'archive-status':'analysis-status');const sid=archiveSelect.value;const image=current;const token=++requestVersion;analyzing=true;syncAnalysis();status.textContent=replayMode?'Retrieving saved results…':'Running live models and graph retrieval…';try{let result;if(replayMode){result=await api('/api/studies/'+encodeURIComponent(sid));}else{const form=new FormData();form.append('file',image.file);result=await api('/api/analyze',{method:'POST',body:form});}if(token!==requestVersion)return;releaseReview();reviewExport=result;$('download-result').disabled=false;const reviewImage=$('review-image');reviewImage.onerror=null;if(replayMode){$('review-source').textContent='Archived study '+result.study_id+(result.archive_image_available?' · original image':' · original image unavailable');reviewImage.hidden=!result.archive_image_available;reviewImage.removeAttribute('src');if(result.archive_image_available){reviewImage.onerror=()=>{reviewImage.hidden=true;$('review-source').textContent='Archived study '+result.study_id+' · image could not be loaded';};reviewImage.src=endpoint('/api/studies/'+encodeURIComponent(result.study_id)+'/image');}}else{$('review-source').textContent=image.name;reviewImage.src=image.url;reviewImage.hidden=false;}renderResult(result);status.textContent='Research results ready.';location.hash='review';}catch(e){if(token===requestVersion)status.textContent=e.message;}finally{analyzing=false;syncAnalysis();}}
   function validateKaggleResult(d){
   const labels=['cardiomegaly','effusion','atelectasis','opacity','granuloma','nodule','scoliosis','device','emphysema'];
   const fail=()=>{throw new Error('Invalid or incompatible MedGraphRAG live result JSON.');};
@@ -309,9 +312,24 @@
     edgeKeys.add(e.source+'|'+e.target);
   }
   if(edgeKeys.size!==g.edges.length)fail();
-  const cited=[...d.report.matchAll(/\bE\d+\b/g)].map(m=>m[0]);
+  const cited=[...d.report.matchAll(/\[(E\d+)\]/g)].map(m=>m[1]);
   return {...d,imported_kaggle:true,warning:'Imported research output, not a new local inference or a clinical diagnosis. Reference examples are from other studies. File provenance is not authenticated.',citation_check:{citations:[...new Set(cited)],unknown:[...new Set(cited.filter(k=>!ev.has(k)))],missing:ev.size>0&&cited.length===0}};
 }
+  async function readPackage(data){
+    if(data?.schema!=='medgraphrag.kaggle.v1')return {result:validateKaggleResult(data),blob:null,name:null};
+    const r=validateKaggleResult(data.result),i=data.image;
+    if(r.vision_backend!=='gpu'||!i||typeof i.name!=='string'||i.name.length>255||!['image/png','image/jpeg','image/webp'].includes(i.mime)||i.mime!==r.image_mime||typeof i.base64!=='string'||i.base64.length>14*1024*1024||!/^([0-9a-f]{64})$/.test(i.sha256)||i.sha256!==r.image_sha256)throw new Error('Invalid image package metadata.');
+    const bytes=Uint8Array.from(atob(i.base64),c=>c.charCodeAt(0));
+    if(!bytes.length||bytes.length>10*1024*1024)throw new Error('Invalid source image size.');
+    if(!globalThis.crypto?.subtle)throw new Error('Open the local localhost interface to verify image integrity.');
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+    if(hash!==i.sha256)throw new Error('Image integrity check failed.');
+    const blob=new Blob([bytes],{type:i.mime});
+    const bitmap=await createImageBitmap(blob);
+    const valid=bitmap.width*bitmap.height<=20000000;bitmap.close();
+    if(!valid)throw new Error('Image dimensions exceed supported limit.');
+    return {result:r,blob,name:i.name};
+  }
   const importInput=$('kaggle-json');
   $('import-kaggle').addEventListener('click',()=>importInput.click());
   importInput.addEventListener('change',async()=>{
@@ -320,11 +338,14 @@
     const status=$('import-status'),token=++requestVersion;
     analyzing=true;syncAnalysis();status.textContent='Reading local JSON…';
     try{
-      if(file.size>5*1024*1024)throw new Error('Result JSON exceeds 5 MB.');
-      const result=validateKaggleResult(JSON.parse(await file.text()));
+      if(file.size>16*1024*1024)throw new Error('Result package exceeds 16 MB.');
+      const data=JSON.parse(await file.text());
+      const {result,blob,name}=await readPackage(data);
       if(token!==requestVersion)return;
+      releaseReview();reviewExport=data;$('download-result').disabled=false;
       const img=$('review-image');img.onerror=null;img.hidden=true;img.removeAttribute('src');
-      $('review-source').textContent='Imported result: '+file.name+' · original image not verified or included.';
+      if(blob){reviewBlobUrl=URL.createObjectURL(blob);img.src=reviewBlobUrl;img.hidden=false;}
+      $('review-source').textContent=blob?name+' · image bytes match package digest (not authenticated)':'Imported result: '+file.name+' · original image not verified or included.';
       renderResult(result);status.textContent='Imported saved GPU output. No new inference was run.';
       location.hash='review';
     }catch(e){if(token===requestVersion)status.textContent=e.message;}
@@ -335,7 +356,7 @@
   $('archive-search').addEventListener('input',filterArchive);
   $('ask-question').addEventListener('click',async()=>{const btn=$('ask-question');btn.disabled=true;const q=question.value.trim();queryStatus.textContent='Retrieving reference evidence…';$('query-result').replaceChildren();try{const d=await api('/api/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});if(question.value.trim()!==q)return;add($('query-result'),'p',d.answer);evidenceList($('query-result'),d.evidence);queryStatus.textContent=d.warning;}catch(e){queryStatus.textContent=e.message;}finally{btn.disabled=!question.value.trim();}});
   question.addEventListener('input',()=>{$('ask-question').disabled=!apiMode||!question.value.trim();$('query-result').replaceChildren();});$('clear-question').addEventListener('click',()=>{$('ask-question').disabled=true;$('query-result').replaceChildren();});
-  (async()=>{try{const h=await api('/api/health');apiMode=h.mode;$('live-mode').textContent=apiMode==='live'?(h.vision_backend==='gguf'?'Live CPU · GGUF session':'Live GPU session'):'Local replay session';$('analysis-status').textContent=apiMode==='live'?'Choose an image to analyze.':'Preview only in this session. Start a CPU or GPU live session to analyze new images.';$('ask-question').disabled=!question.value.trim();syncAnalysis();try{const d=await api('/api/studies');archiveIds=d.study_ids;filterArchive();}catch(e){$('archive-status').textContent=e.message;}}catch(e){$('live-mode').textContent='API unavailable';$('analysis-status').textContent='Start the backend; file preview still works.';$('archive-status').textContent='API unavailable.';queryStatus.textContent='API unavailable.';}})();
+  (async()=>{try{const h=await api('/api/health');apiMode=h.mode;$('live-mode').textContent=apiMode==='live'?(h.vision_backend==='gguf'?'Live CPU · GGUF session':'Live GPU session'):'Local replay session';$('analysis-status').textContent=apiMode==='live'?'Choose an image to analyze.':'Run GPU analysis in your private Kaggle notebook, then import its result package.';$('ask-question').disabled=!question.value.trim();syncAnalysis();try{const d=await api('/api/studies');archiveIds=d.study_ids;filterArchive();}catch(e){$('archive-status').textContent=e.message;}}catch(e){$('live-mode').textContent='API unavailable';$('analysis-status').textContent='Start the backend for archive and query; local result import still works.';$('archive-status').textContent='API unavailable.';queryStatus.textContent='API unavailable.';}})();
   $('close-view').addEventListener('click',closeViewer);
   dialog.addEventListener('cancel',e=>{e.preventDefault();closeViewer();});
   dialog.addEventListener('click',e=>{if(e.target===dialog)closeViewer();});
