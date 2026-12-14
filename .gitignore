@@ -207,4 +207,5 @@ qa_results.json
 data/
 data/iu/radgraph_v1/
 data/iu/finalization_v1/
-data/iu/enrichment_v1/iu_reports_for_review_*.zip
+data/iu/enrichment_v1/
+iu_reports_for_review_*.zip
