@@ -2,7 +2,7 @@
 import io, json, os, threading, uuid, zipfile, re, hashlib
 from functools import lru_cache
 from pathlib import Path
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, Form, UploadFile, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from .live_evidence import load_index
@@ -20,7 +20,7 @@ def setting(name):
     if not p.is_file(): raise RuntimeError(f'{name} file not found')
     return p
 
-def partial_research(): return os.getenv('MEDGRAPH_PARTIAL_RESEARCH')=='1' and os.getenv('MEDGRAPH_MODE','replay')=='replay'
+def partial_research(): return os.getenv('MEDGRAPH_PARTIAL_RESEARCH')=='1' and os.getenv('MEDGRAPH_MODE','replay') in ('replay','unified')
 
 @lru_cache(maxsize=1)
 def knowledge():
@@ -79,11 +79,24 @@ def error(e):
 def output(sid,vector,report,evidence,mode,**extra):
     return {'study_id':sid,'mode':mode,'or_vector':vector,'report':report,'evidence':evidence,'citation_check':citation_check(report,evidence),'graph':graph_view(sid,vector,evidence),'warning':'Research prototype; predictions and other-study examples are not medical diagnoses.' + (' Train-only RadGraph relation excerpts; source annotations unreviewed.' if evidence_source()=='train_radgraph_relation' else (' Partial community archive: pending drafts excluded.' if partial_research() else '')),'graph_learning_used':bool(ranker()),'evidence_source':evidence_source(),**extra}
 
+@lru_cache(maxsize=1)
+def local_vision():
+    from .local_vision import LocalDenseNet
+    return LocalDenseNet(setting('MEDGRAPH_DENSENET'),setting('MEDGRAPH_THRESHOLDS'))
+
+def local_readiness():
+    import importlib.util
+    keys=['MEDGRAPH_DENSENET','MEDGRAPH_THRESHOLDS','MEDGRAPH_TRAIN_IDS','MEDGRAPH_GNN',
+          'MEDGRAPH_TRAIN_EVIDENCE' if os.getenv('MEDGRAPH_TRAIN_EVIDENCE') else 'MEDGRAPH_COMMUNITIES']
+    missing=[k for k in keys if not os.getenv(k) or not Path(os.environ[k]).is_file()]
+    missing.extend(k for k in ('torch','torchvision','numpy') if importlib.util.find_spec(k) is None)
+    return {'ready':not missing,'missing':missing}
+
 @app.get('/api/health')
 def health():
     mode=os.getenv('MEDGRAPH_MODE','replay');
     from .kaggle_batch import ready
-    return {'mode':mode,'kaggle_ready':ready() if mode=='kaggle' else False,'vision_backend':vision_backend() if mode=='live' else None,'evidence_source':evidence_source(),'research_only':True,'partial_research':partial_research(),'configured':{k:bool(os.getenv(k)) for k in ['MEDGRAPH_COMMUNITIES','MEDGRAPH_TRAIN_IDS','MEDGRAPH_REPLAY','MEDGRAPH_DENSENET','MEDGRAPH_THRESHOLDS','MEDGRAPH_GNN']}}
+    return {'mode':mode,'kaggle_ready':ready() if mode in ('kaggle','unified') else False,'local_cpu':local_readiness() if mode=='unified' else None,'vision_backend':vision_backend() if mode=='live' else None,'evidence_source':evidence_source(),'research_only':True,'partial_research':partial_research(),'configured':{k:bool(os.getenv(k)) for k in ['MEDGRAPH_COMMUNITIES','MEDGRAPH_TRAIN_IDS','MEDGRAPH_REPLAY','MEDGRAPH_DENSENET','MEDGRAPH_THRESHOLDS','MEDGRAPH_GNN']}}
 
 @app.get('/api/studies')
 def studies():
@@ -114,9 +127,12 @@ def study(sid:str):
     except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
 
 @app.post('/api/analyze')
-def analyze(file:UploadFile=File(...)):
+def analyze(file:UploadFile=File(...),execution:str|None=Form(None)):
     mode=os.getenv('MEDGRAPH_MODE','replay')
-    if mode not in ('live','kaggle'): raise HTTPException(409,'Live analysis disabled; select an archived study instead')
+    if mode=='unified':
+        if execution not in ('local','kaggle'): raise HTTPException(400,'Select local or Kaggle execution')
+        mode=execution
+    if mode not in ('live','kaggle','local'): raise HTTPException(409,'Live analysis disabled; select an archived study instead')
     raw=file.file.read(10*1024*1024+1)
     if len(raw)>10*1024*1024: raise HTTPException(413,'Maximum image size: 10 MB')
     try:
@@ -124,6 +140,23 @@ def analyze(file:UploadFile=File(...)):
             if im.format not in ('PNG','JPEG','WEBP') or im.width*im.height>20_000_000: raise ValueError('Unsupported image')
             source_mime=Image.MIME[im.format]; image=im.convert('RGB')
     except (UnidentifiedImageError,ValueError,OSError,Image.DecompressionBombError): raise HTTPException(400,'Invalid PNG, JPEG or WebP image')
+    if mode=='local':
+        if not local_readiness()['ready']: raise HTTPException(503,'Local CPU dependencies or research artifacts missing; check launcher.')
+        try:
+            from .local_vision import summarize_local
+            with lock:
+                model=local_vision()
+                pred=model.predict(image); v=pred['dense']; sid='upload-'+uuid.uuid4().hex
+                evbase=knowledge(); r=ranker()
+                labels=[k for k,x in v.items() if x]
+                ev=retrieve(' '.join(labels),evbase,labels,ranker=r) if labels else []
+            return {'study_id':sid,'mode':'local','candidate_vector':v,'predictions':pred,
+                    'report':summarize_local(v),'report_kind':'deterministic CPU classification summary; not a generated medical report',
+                    'graph':graph_view(sid,v,ev),'evidence':ev,'graph_learning_used':bool(r),
+                    'evidence_source':evidence_source(),'vision_backend':'dense_cpu',
+                    'vision_model':'DenseNet121','image_sha256':hashlib.sha256(raw).hexdigest(),'image_mime':source_mime,
+                    'warning':'Research prototype. Local CPU mode: no MedGemma, no OR fusion, no generated clinical report. Other-study evidence is not a diagnosis.'}
+        except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
     if mode=='kaggle':
         from .kaggle_batch import start
         try: return start(raw,source_mime)
@@ -138,7 +171,7 @@ def analyze(file:UploadFile=File(...)):
 
 @app.get('/api/jobs/{job}')
 def job_status(job:str):
-    if os.getenv('MEDGRAPH_MODE')!='kaggle': raise HTTPException(404,'Kaggle mode disabled')
+    if os.getenv('MEDGRAPH_MODE') not in ('kaggle','unified'): raise HTTPException(404,'Kaggle mode disabled')
     from .kaggle_batch import get_job
     try: return get_job(job)
     except FileNotFoundError: raise HTTPException(404,'Unknown job')

@@ -82,6 +82,15 @@
       <aside class="context">
         <h3>Analyze a new X-ray</h3>
         <p>Upload a chest radiograph for a new research analysis. The research pipeline runs DenseNet121, MedGemma, OR fusion and graph-grounded retrieval. Kaggle mode submits a private, one-shot research job; GPU availability and quota apply.</p>
+        <div id="execution-options" class="execution-options" hidden>
+          <label for="execution-mode">Execution mode</label>
+          <select id="execution-mode" class="integration-select">
+            <option value="local">Local CPU — DenseNet121 + R-GCN</option>
+            <option value="kaggle">Kaggle GPU — full multimodal pipeline</option>
+          </select>
+          <button id="refresh-runtime" class="text-action" type="button">Refresh availability</button>
+          <p>Local CPU runs new image classification and retrieval without MedGemma. Kaggle uses the complete pipeline after its GPU access probe succeeds.</p>
+        </div>
         <div class="mode-chip" id="live-mode">Connecting to API…</div>
         <button class="primary integration-action" id="analyze-study" type="button" disabled>Analyze image</button>
         <p id="analysis-status" role="status" class="integration-status"></p>
