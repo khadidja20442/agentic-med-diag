@@ -85,6 +85,13 @@
         <div class="mode-chip" id="live-mode">Connecting to API…</div>
         <button class="primary integration-action" id="analyze-study" type="button" disabled>Analyze image</button>
         <p id="analysis-status" role="status" class="integration-status"></p>
+        <div class="kaggle-import">
+          <h3>Results from Kaggle</h3>
+          <p>Import a private JSON result exported after GPU inference. This displays saved output, not a new analysis.</p>
+          <input id="kaggle-json" type="file" accept=".json,application/json" hidden>
+          <button class="primary integration-action" id="import-kaggle" type="button">Import Kaggle Results</button>
+          <p id="import-status" role="status" class="integration-status"></p>
+        </div>
         <a class="entry" href="#archive"><span>Explore archived studies instead</span><span class="entry-arrow" aria-hidden="true">→</span></a>
       </aside>
     </div>

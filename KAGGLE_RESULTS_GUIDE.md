@@ -1,0 +1,5 @@
+# Review Kaggle GPU results locally
+
+Run the private Kaggle notebook as usual. After live inference save the actual API response with json.dump(result, f, ensure_ascii=False, indent=2) to /kaggle/working/live_results/*.json, then download that file. Do not publish clinical data or tokens.
+
+Run Start-MedGraph-Replay.ps1 on Windows (or serve the frontend from a local static server). In Reading room select Import Kaggle Results and choose the downloaded JSON. The browser reads the file locally, checks the expected shape, OR fusion consistency, and graph references, and displays the existing report, model outputs, evidence, and graph. This does not run a new inference and does not authenticate file provenance. The image is deliberately not displayed because the existing JSON does not include a verifiable association with an image. Missing/unknown citation identifiers are shown, not silently repaired. No external endpoint or public tunnel is required. Original archive and live analysis remain separate. Browser end-to-end testing on Windows is still required.
