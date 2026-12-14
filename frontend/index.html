@@ -15,6 +15,7 @@
   <nav aria-label="Main navigation">
     <a data-nav="atlas" href="#atlas" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg><span>Home</span></a>
     <a data-nav="room" href="#room"><span>Reading Room</span></a>
+    <a data-nav="archive" href="#archive"><span>Archive</span></a>
     <a data-nav="review" href="#review"><span>Study Review</span></a>
     <a data-nav="graph" href="#graph"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6M7 6h10M7 18h10"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/></svg><span>Knowledge Graph</span></a>
     <a data-nav="query" href="#query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/></svg><span>Query</span></a>
@@ -79,15 +80,30 @@
         <p class="error" role="alert" id="error"></p>
       </section>
       <aside class="context">
-        <h3>Study review</h3>
-        <p>Open the review to see the description and findings for the selected image when they become available.</p>
-        <button class="primary" id="analyze-study" type="button" disabled>Analyze image</button><p id="analysis-status" role="status" class="query-status"></p><label for="archive-study">Archived study (replay mode)</label><select id="archive-study" class="integration-select"><option value="">Load archived studies</option></select><button class="text-action" id="replay-study" type="button" disabled>Open archived study</button><a class="entry" href="#review"><span>Open study review</span><span class="entry-arrow" aria-hidden="true">→</span></a>
+        <h3>Analyze a new X-ray</h3>
+        <p>Upload a chest radiograph for a new research analysis. The live GPU pipeline runs DenseNet121, MedGemma, OR fusion and graph-grounded retrieval.</p>
+        <div class="mode-chip" id="live-mode">Connecting to API…</div>
+        <button class="primary integration-action" id="analyze-study" type="button" disabled>Analyze image</button>
+        <p id="analysis-status" role="status" class="integration-status"></p>
+        <a class="entry" href="#archive"><span>Explore archived studies instead</span><span class="entry-arrow" aria-hidden="true">→</span></a>
       </aside>
+    </div>
+  </section>
+  <section class="room" id="archive" data-page hidden aria-labelledby="archive-title">
+    <div class="room-head"><h2 id="archive-title" tabindex="-1">Study archive</h2><span>Saved predictions · IU X-ray</span></div>
+    <div class="desk archive-desk">
+      <section class="surface archive-card"><h3>Explore a saved study</h3><p>Archived predictions are not a new image analysis.</p>
+        <label for="archive-search">Search by study ID</label><input id="archive-search" class="integration-select" type="search" placeholder="e.g. 268" autocomplete="off">
+        <label for="archive-study">Select archived study</label><select id="archive-study" class="integration-select"><option value="">Choose a study</option></select>
+        <button class="primary integration-action" id="replay-study" type="button" disabled>Open archived study</button>
+        <p id="archive-status" role="status" class="integration-status"></p>
+      </section>
+      <aside class="context"><h3>Saved, not simulated</h3><p>Review the original saved model predictions, OR fusion and retrieved reference examples. If the original image directory is configured, the study image is loaded by its matching ID.</p><a class="entry" href="#room"><span>Analyze a new image instead</span><span class="entry-arrow" aria-hidden="true">→</span></a></aside>
     </div>
   </section>
   <section class="room" id="review" data-page hidden aria-labelledby="review-title">
     <div class="workspace-nav" aria-label="Workspace views"><a href="#atlas">← Home</a><a href="#room">Reading room</a><a href="#review" aria-current="page">Study review</a><a href="#graph">Knowledge graph</a><a href="#query">Clinical query</a></div>
-    <div class="room-head"><h2 id="review-title" tabindex="-1">Study review</h2></div>
+    <div class="room-head"><h2 id="review-title" tabindex="-1">Study review</h2><span id="result-mode">No result selected</span></div>
     <div class="desk review-desk">
       <section class="output-side" aria-label="Review output">
         <div class="tabs" role="tablist" aria-label="Study review sections">
@@ -102,7 +118,7 @@
       </section>
       <aside class="context">
         <h3>Source image</h3>
-        <img id="review-image" alt="Selected chest X-ray" hidden>
+        <img id="review-image" alt="Study chest X-ray" hidden>
         <p id="review-source">No image selected</p>
         <a class="entry" href="#room"><span>Open reading room</span><span class="entry-arrow" aria-hidden="true">→</span></a>
       </aside>

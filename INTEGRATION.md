@@ -1,3 +1,5 @@
+> **New interface and GPU setup:** [LIVE_GPU_GUIDE.md](LIVE_GPU_GUIDE.md) supersedes the old overlay installation steps for the published integration branch.
+
 # MedGraphRAG — integration overlay
 
 **Update, 14 December 2026:** read `REAL_DATA_RESULTS.md` first. This release includes the trained R-GCN, the selected DenseNet weights and matching thresholds, real evaluations, and a working partial research replay. The instructions below describe the original design and the steps for a complete, reviewed live GPU run; placeholder filenames should be replaced with the actual included files as specified in the update.

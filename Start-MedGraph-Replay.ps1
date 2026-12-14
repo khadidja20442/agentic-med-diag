@@ -9,8 +9,12 @@ $env:MEDGRAPH_TRAIN_IDS='data/medgraph/splits/train_ids.txt'
 $env:MEDGRAPH_REPLAY='data/medgraph/or_replay.zip'
 $env:MEDGRAPH_GNN='data/medgraph/gnn/rgcn.pt'
 $env:MEDGRAPH_DENSENET='data/medgraph/stage1_best.pth'
+Remove-Item Env:MEDGRAPH_TRAIN_EVIDENCE -ErrorAction SilentlyContinue
+if (Test-Path 'data/medgraph/train_evidence.json') { $env:MEDGRAPH_TRAIN_EVIDENCE='data/medgraph/train_evidence.json'; $env:MEDGRAPH_PARTIAL_RESEARCH='0' }
+Remove-Item Env:MEDGRAPH_REPLAY_COMPONENTS -ErrorAction SilentlyContinue
+if (Test-Path 'data/medgraph/replay_components.json') { $env:MEDGRAPH_REPLAY_COMPONENTS='data/medgraph/replay_components.json' }
 $env:MEDGRAPH_THRESHOLDS='data/medgraph/stage1_validation_predictions.npz'
 foreach ($f in @($env:MEDGRAPH_COMMUNITIES,$env:MEDGRAPH_TRAIN_IDS,$env:MEDGRAPH_REPLAY,$env:MEDGRAPH_GNN)) { if (-not (Test-Path $f)) { throw "Missing artifact: $f" } }
 if (-not (Test-Path 'frontend/assets')) { Write-Warning 'Original frontend assets missing. Extract frontend(3).zip assets before opening the UI.' }
-Write-Host 'Partial research replay (11 pending community summaries excluded). Open http://127.0.0.1:8000'
+Write-Host 'Research replay. Open http://127.0.0.1:8000. New-image analysis requires live GPU mode.'
 & $py -m uvicorn medgraph_app.server:app --host 127.0.0.1 --port 8000

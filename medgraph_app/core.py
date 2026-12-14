@@ -76,7 +76,7 @@ def retrieve(query, evidence, labels=(), exclude=None, k=3, ranker=None):
     chosen=[]; labels=tuple(labels) or tuple(k for k,p in PATTERNS.items() if re.search(p,query,re.I))
     # Do not retrieve unrelated passages if the query matches no supported label.
     for label in labels:
-        candidates=[e for e in evidence if str(e['study_id'])!=str(exclude) and extract(e['quote']).get(label)==1]
+        candidates=[e for e in evidence if str(e['study_id'])!=str(exclude) and label in e.get('supported_labels',LABELS) and extract(e['quote']).get(label)==1]
         scores=bm25(query+' '+label,candidates)
         pairs=[]
         for e,score in zip(candidates,scores):

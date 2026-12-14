@@ -1,3 +1,5 @@
+> **UI and live-GPU update:** Follow [LIVE_GPU_GUIDE.md](LIVE_GPU_GUIDE.md) for the separated archive/live workflows and new train-only relation evidence. Historical metrics below remain unchanged.
+
 # MedGraphRAG — actual IU X-Ray experiment (14 December 2026)
 
 Research prototype only, not clinically validated. This release is an overlay for the existing repository, not a replacement for the upstream repository. Original frontend assets must be retained. The original source data and upstream main branch are preserved. The integration code is published separately; research artifacts remain in private Drive storage. Do not commit the `data/medgraph/` folder, medical data, or model checkpoints to a public repository.

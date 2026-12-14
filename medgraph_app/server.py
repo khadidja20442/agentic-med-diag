@@ -4,6 +4,8 @@ from functools import lru_cache
 from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from .live_evidence import load_index
 from pydantic import BaseModel, Field
 from PIL import Image, UnidentifiedImageError
 from .core import LABELS, validate_vector, load_ids, evidence_from_archive, retrieve, report_prompt, citation_check, graph_view, extract
@@ -21,7 +23,24 @@ def setting(name):
 def partial_research(): return os.getenv('MEDGRAPH_PARTIAL_RESEARCH')=='1' and os.getenv('MEDGRAPH_MODE','replay')=='replay'
 
 @lru_cache(maxsize=1)
-def knowledge(): return evidence_from_archive(setting('MEDGRAPH_COMMUNITIES'),load_ids(setting('MEDGRAPH_TRAIN_IDS')),partial_research=partial_research())
+def knowledge():
+    if os.getenv('MEDGRAPH_TRAIN_EVIDENCE'):
+        return load_index(setting('MEDGRAPH_TRAIN_EVIDENCE'),setting('MEDGRAPH_TRAIN_IDS'))
+    return evidence_from_archive(setting('MEDGRAPH_COMMUNITIES'),load_ids(setting('MEDGRAPH_TRAIN_IDS')),partial_research=partial_research())
+
+@lru_cache(maxsize=1)
+def components():
+    if not os.getenv('MEDGRAPH_REPLAY_COMPONENTS'): return {}
+    return json.loads(setting('MEDGRAPH_REPLAY_COMPONENTS').read_text(encoding='utf-8'))
+
+def evidence_source():
+    return 'train_radgraph_relation' if os.getenv('MEDGRAPH_TRAIN_EVIDENCE') else 'community_excerpts'
+
+def archive_image(sid):
+    folder=os.getenv('MEDGRAPH_ARCHIVE_IMAGES')
+    if not folder or not re.fullmatch(r'\d+',sid): return None
+    p=Path(folder)/(sid+'.png')
+    return p if p.is_file() else None
 @lru_cache(maxsize=1)
 def ranker():
     if not os.getenv('MEDGRAPH_GNN'): return None
@@ -48,16 +67,21 @@ def error(e):
     return HTTPException(503,'Required research artifacts or runtime are unavailable. Check local server logs and INTEGRATION.md.')
 
 def output(sid,vector,report,evidence,mode,**extra):
-    return {'study_id':sid,'mode':mode,'or_vector':vector,'report':report,'evidence':evidence,'citation_check':citation_check(report,evidence),'graph':graph_view(sid,vector,evidence),'warning':'Research prototype; predictions and other-study examples are not medical diagnoses.' + (' Partial community archive: pending drafts excluded.' if partial_research() else ''),'graph_learning_used':bool(ranker()),**extra}
+    return {'study_id':sid,'mode':mode,'or_vector':vector,'report':report,'evidence':evidence,'citation_check':citation_check(report,evidence),'graph':graph_view(sid,vector,evidence),'warning':'Research prototype; predictions and other-study examples are not medical diagnoses.' + (' Train-only RadGraph relation excerpts; source annotations unreviewed.' if evidence_source()=='train_radgraph_relation' else (' Partial community archive: pending drafts excluded.' if partial_research() else '')),'graph_learning_used':bool(ranker()),'evidence_source':evidence_source(),**extra}
 
 @app.get('/api/health')
 def health():
-    mode=os.getenv('MEDGRAPH_MODE','replay'); return {'mode':mode,'research_only':True,'partial_research':partial_research(),'configured':{k:bool(os.getenv(k)) for k in ['MEDGRAPH_COMMUNITIES','MEDGRAPH_TRAIN_IDS','MEDGRAPH_REPLAY','MEDGRAPH_DENSENET','MEDGRAPH_THRESHOLDS','MEDGRAPH_GNN']}}
+    mode=os.getenv('MEDGRAPH_MODE','replay'); return {'mode':mode,'evidence_source':evidence_source(),'research_only':True,'partial_research':partial_research(),'configured':{k:bool(os.getenv(k)) for k in ['MEDGRAPH_COMMUNITIES','MEDGRAPH_TRAIN_IDS','MEDGRAPH_REPLAY','MEDGRAPH_DENSENET','MEDGRAPH_THRESHOLDS','MEDGRAPH_GNN']}}
 
 @app.get('/api/studies')
 def studies():
     try: return {'study_ids':sorted(replay(),key=int)}
     except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
+
+@app.get('/api/studies/{sid}/image')
+def study_image(sid:str):
+    if sid not in replay() or not (path:=archive_image(sid)): raise HTTPException(404,'Original archived image not configured')
+    return FileResponse(path,media_type='image/png',headers={'Cache-Control':'no-store'})
 
 @app.get('/api/studies/{sid}')
 def study(sid:str):
@@ -68,8 +92,12 @@ def study(sid:str):
         if not old: raise ValueError('Missing original generated report')
         query_text=' '.join(k for k,v in vector.items() if v) if d.get('source')=='saved_or_vector' else old
         ev=retrieve(query_text,knowledge(),[k for k,v in vector.items() if v],exclude=sid,ranker=ranker()) if any(vector.values()) else []
+        pred=components().get(sid)
+        if pred is not None:
+            from .core import fuse
+            if fuse(pred['dense'],pred['med'])!=vector or pred['or_vector']!=vector: raise ValueError('Component prediction mismatch')
         # Stored GraphRAG citations refer to old evidence. Do not relabel as current.
-        return output(sid,vector,old,ev,'replay',historical_graphrag_report=d.get('graphrag_report'),report_kind=('Saved OR predictions rendered deterministically; not a generated radiology report' if d.get('source')=='saved_or_vector' else 'saved image + OR report; retrieved examples are newly ranked, not its citations'))
+        return output(sid,vector,old,ev,'replay',predictions=pred,archive_image_available=bool(archive_image(sid)),historical_graphrag_report=d.get('graphrag_report'),report_kind=('Saved OR predictions rendered deterministically; not a generated radiology report' if d.get('source')=='saved_or_vector' else 'saved image + OR report; retrieved examples are newly ranked, not its citations'))
     except HTTPException: raise
     except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
 
@@ -97,7 +125,7 @@ class Question(BaseModel):
 @app.post('/api/query')
 def query(q:Question):
     try:
-        ev=retrieve(q.question,knowledge(),ranker=ranker()); return {'answer':('Relevant reference excerpts are listed below. These are other-study examples, not a patient-specific answer.' if ev else 'No supported matching evidence found. The system abstains.'),'evidence':ev,'mode':'extractive retrieval','warning':'Research only; no clinical diagnosis.' + (' Partial community archive: pending drafts excluded.' if partial_research() else '')}
+        ev=retrieve(q.question,knowledge(),ranker=ranker()); return {'answer':('Relevant reference excerpts are listed below. These are other-study examples, not a patient-specific answer.' if ev else 'No supported matching evidence found. The system abstains.'),'evidence':ev,'mode':'extractive retrieval','warning':'Research only; no clinical diagnosis.' + (' Train-only RadGraph relation excerpts; source annotations unreviewed.' if evidence_source()=='train_radgraph_relation' else (' Partial community archive: pending drafts excluded.' if partial_research() else ''))}
     except Exception as e: print(type(e).__name__,str(e)); raise error(e) from e
 
 # Same origin, no CORS; start with loopback host only.
