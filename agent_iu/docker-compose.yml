@@ -1,0 +1,22 @@
+# Deux bases separees pour que les graphes texte et VLM ne se melangent pas
+name: agent-iu
+x-neo4j: &neo4j
+  image: neo4j:5
+  environment:
+    NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:?Definir NEO4J_PASSWORD}"
+    NEO4J_PLUGINS: '["graph-data-science"]'
+    NEO4J_server_memory_heap_max__size: "512M"
+    NEO4J_server_memory_pagecache_size: "256M"
+services:
+  neo4j_text:
+    <<: *neo4j
+    ports: ["127.0.0.1:7701:7687"]
+  neo4j_vlm:
+    <<: *neo4j
+    ports: ["127.0.0.1:7702:7687"]
+  qdrant_text:
+    image: qdrant/qdrant:latest
+    ports: ["127.0.0.1:6341:6333"]
+  qdrant_vlm:
+    image: qdrant/qdrant:latest
+    ports: ["127.0.0.1:6342:6333"]
