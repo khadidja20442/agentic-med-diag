@@ -1,0 +1,463 @@
+{
+  "seed": 42,
+  "labels": [
+    "cardiomegaly",
+    "effusion",
+    "atelectasis",
+    "opacity",
+    "granuloma",
+    "nodule",
+    "scoliosis",
+    "device",
+    "emphysema"
+  ],
+  "train_studies": 2579,
+  "val_studies": 155,
+  "test_studies": 131,
+  "policy": {
+    "cardiomegaly": "or",
+    "effusion": "or",
+    "atelectasis": "or",
+    "opacity": "or",
+    "granuloma": "or",
+    "nodule": "or",
+    "scoliosis": "or",
+    "device": "or",
+    "emphysema": "or"
+  },
+  "metrics": {
+    "val": {
+      "densenet": {
+        "macro_f1": 0.7604377104377105,
+        "micro_f1": 0.7975460122699386,
+        "precision": 0.7831325301204819,
+        "recall": 0.8125,
+        "tp": 65,
+        "fp": 18,
+        "fn": 15,
+        "per_label": [
+          0.9285714285714286,
+          0.8571428571428571,
+          0.8,
+          0.8484848484848485,
+          0.5454545454545454,
+          0.6,
+          0.8,
+          0.75,
+          0.7142857142857143
+        ]
+      },
+      "medgemma": {
+        "macro_f1": 0.12850729517396184,
+        "micro_f1": 0.11764705882352941,
+        "precision": 1.0,
+        "recall": 0.0625,
+        "tp": 5,
+        "fp": 0,
+        "fn": 75,
+        "per_label": [
+          0.0,
+          0.5454545454545454,
+          0.0,
+          0.1111111111111111,
+          0.0,
+          0.0,
+          0.0,
+          0.5,
+          0.0
+        ]
+      },
+      "agreement": {
+        "macro_f1": 0.12850729517396184,
+        "micro_f1": 0.11764705882352941,
+        "precision": 1.0,
+        "recall": 0.0625,
+        "tp": 5,
+        "fp": 0,
+        "fn": 75,
+        "per_label": [
+          0.0,
+          0.5454545454545454,
+          0.0,
+          0.1111111111111111,
+          0.0,
+          0.0,
+          0.0,
+          0.5,
+          0.0
+        ]
+      },
+      "or": {
+        "macro_f1": 0.7604377104377105,
+        "micro_f1": 0.7975460122699386,
+        "precision": 0.7831325301204819,
+        "recall": 0.8125,
+        "tp": 65,
+        "fp": 18,
+        "fn": 15,
+        "per_label": [
+          0.9285714285714286,
+          0.8571428571428571,
+          0.8,
+          0.8484848484848485,
+          0.5454545454545454,
+          0.6,
+          0.8,
+          0.75,
+          0.7142857142857143
+        ]
+      },
+      "radar_proxy": {
+        "macro_f1": 0.3367965367965368,
+        "micro_f1": 0.34615384615384615,
+        "precision": 0.75,
+        "recall": 0.225,
+        "tp": 18,
+        "fp": 6,
+        "fn": 62,
+        "per_label": [
+          0.25,
+          0.5454545454545454,
+          0.42857142857142855,
+          0.2,
+          0.2857142857142857,
+          0.5714285714285714,
+          0.0,
+          0.5,
+          0.25
+        ]
+      },
+      "deduplicated_kl": {
+        "macro_f1": 0.3367965367965368,
+        "micro_f1": 0.34615384615384615,
+        "precision": 0.75,
+        "recall": 0.225,
+        "tp": 18,
+        "fp": 6,
+        "fn": 62,
+        "per_label": [
+          0.25,
+          0.5454545454545454,
+          0.42857142857142855,
+          0.2,
+          0.2857142857142857,
+          0.5714285714285714,
+          0.0,
+          0.5,
+          0.25
+        ]
+      },
+      "gated": {
+        "macro_f1": 0.3262702210070631,
+        "micro_f1": 0.3300970873786408,
+        "precision": 0.7391304347826086,
+        "recall": 0.2125,
+        "tp": 17,
+        "fp": 6,
+        "fn": 63,
+        "per_label": [
+          0.25,
+          0.5454545454545454,
+          0.42857142857142855,
+          0.10526315789473684,
+          0.2857142857142857,
+          0.5714285714285714,
+          0.0,
+          0.5,
+          0.25
+        ]
+      },
+      "calibrated_gate": {
+        "macro_f1": 0.7604377104377105,
+        "micro_f1": 0.7975460122699386,
+        "precision": 0.7831325301204819,
+        "recall": 0.8125,
+        "tp": 65,
+        "fp": 18,
+        "fn": 15,
+        "per_label": [
+          0.9285714285714286,
+          0.8571428571428571,
+          0.8,
+          0.8484848484848485,
+          0.5454545454545454,
+          0.6,
+          0.8,
+          0.75,
+          0.7142857142857143
+        ]
+      }
+    },
+    "test": {
+      "densenet": {
+        "macro_f1": 0.5341147502437826,
+        "micro_f1": 0.5986394557823129,
+        "precision": 0.55,
+        "recall": 0.6567164179104478,
+        "tp": 44,
+        "fp": 36,
+        "fn": 23,
+        "per_label": [
+          0.8,
+          0.7692307692307693,
+          0.6666666666666666,
+          0.6451612903225806,
+          0.45454545454545453,
+          0.0,
+          0.5714285714285714,
+          0.5,
+          0.4
+        ]
+      },
+      "medgemma": {
+        "macro_f1": 0.061111111111111116,
+        "micro_f1": 0.1111111111111111,
+        "precision": 0.8,
+        "recall": 0.05970149253731343,
+        "tp": 4,
+        "fp": 1,
+        "fn": 63,
+        "per_label": [
+          0.0,
+          0.0,
+          0.0,
+          0.3,
+          0.0,
+          0.0,
+          0.0,
+          0.25,
+          0.0
+        ]
+      },
+      "agreement": {
+        "macro_f1": 0.03333333333333333,
+        "micro_f1": 0.08571428571428572,
+        "precision": 1.0,
+        "recall": 0.04477611940298507,
+        "tp": 3,
+        "fp": 0,
+        "fn": 64,
+        "per_label": [
+          0.0,
+          0.0,
+          0.0,
+          0.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "or": {
+        "macro_f1": 0.5420512581802905,
+        "micro_f1": 0.6040268456375839,
+        "precision": 0.5487804878048781,
+        "recall": 0.6716417910447762,
+        "tp": 45,
+        "fp": 37,
+        "fn": 22,
+        "per_label": [
+          0.8,
+          0.7692307692307693,
+          0.6666666666666666,
+          0.6451612903225806,
+          0.45454545454545453,
+          0.0,
+          0.5714285714285714,
+          0.5714285714285714,
+          0.4
+        ]
+      },
+      "radar_proxy": {
+        "macro_f1": 0.19824143902575275,
+        "micro_f1": 0.28846153846153844,
+        "precision": 0.40540540540540543,
+        "recall": 0.22388059701492538,
+        "tp": 15,
+        "fp": 22,
+        "fn": 52,
+        "per_label": [
+          0.47058823529411764,
+          0.4444444444444444,
+          0.15384615384615385,
+          0.48,
+          0.23529411764705882,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "deduplicated_kl": {
+        "macro_f1": 0.19824143902575275,
+        "micro_f1": 0.28846153846153844,
+        "precision": 0.40540540540540543,
+        "recall": 0.22388059701492538,
+        "tp": 15,
+        "fp": 22,
+        "fn": 52,
+        "per_label": [
+          0.47058823529411764,
+          0.4444444444444444,
+          0.15384615384615385,
+          0.48,
+          0.23529411764705882,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "gated": {
+        "macro_f1": 0.19120440198871572,
+        "micro_f1": 0.27450980392156865,
+        "precision": 0.4,
+        "recall": 0.208955223880597,
+        "tp": 14,
+        "fp": 21,
+        "fn": 53,
+        "per_label": [
+          0.47058823529411764,
+          0.4444444444444444,
+          0.15384615384615385,
+          0.4166666666666667,
+          0.23529411764705882,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "calibrated_gate": {
+        "macro_f1": 0.5420512581802905,
+        "micro_f1": 0.6040268456375839,
+        "precision": 0.5487804878048781,
+        "recall": 0.6716417910447762,
+        "tp": 45,
+        "fp": 37,
+        "fn": 22,
+        "per_label": [
+          0.8,
+          0.7692307692307693,
+          0.6666666666666666,
+          0.6451612903225806,
+          0.45454545454545453,
+          0.0,
+          0.5714285714285714,
+          0.5714285714285714,
+          0.4
+        ]
+      }
+    }
+  },
+  "profiles": {
+    "densenet": {
+      "median_ms_per_study": 2.9809166161758464e-06,
+      "p95_batch_amortized_ms_per_study": 5.282441557965766e-06,
+      "python_peak_mib": 0.0012159347534179688,
+      "vram_mib": 0
+    },
+    "medgemma": {
+      "median_ms_per_study": 3.061069308123409e-06,
+      "p95_batch_amortized_ms_per_study": 3.541983897699564e-06,
+      "python_peak_mib": 0.0012159347534179688,
+      "vram_mib": 0
+    },
+    "agreement": {
+      "median_ms_per_study": 4.511451270237551e-06,
+      "p95_batch_amortized_ms_per_study": 5.087786260148055e-06,
+      "python_peak_mib": 0.0012159347534179688,
+      "vram_mib": 0
+    },
+    "or": {
+      "median_ms_per_study": 4.664123147074666e-06,
+      "p95_batch_amortized_ms_per_study": 5.164122285350459e-06,
+      "python_peak_mib": 0.0012159347534179688,
+      "vram_mib": 0
+    },
+    "radar_proxy": {
+      "median_ms_per_study": 0.06758212977125257,
+      "p95_batch_amortized_ms_per_study": 0.08942882977124941,
+      "python_peak_mib": 7.748682975769043,
+      "vram_mib": 0
+    },
+    "deduplicated_kl": {
+      "median_ms_per_study": 0.02548632060982784,
+      "p95_batch_amortized_ms_per_study": 0.04076180457950053,
+      "python_peak_mib": 2.1357669830322266,
+      "vram_mib": 0
+    },
+    "gated": {
+      "median_ms_per_study": 0.06792807633642145,
+      "p95_batch_amortized_ms_per_study": 0.08850464007701972,
+      "python_peak_mib": 7.748682975769043,
+      "vram_mib": 0
+    },
+    "calibrated_gate": {
+      "median_ms_per_study": 0.00010462595336328045,
+      "p95_batch_amortized_ms_per_study": 0.00017740954181413426,
+      "python_peak_mib": 0.0071735382080078125,
+      "vram_mib": 0
+    }
+  },
+  "paired_delta_ci95": {
+    "agreement_to_radar_proxy": [
+      0.042341897233201566,
+      0.2673990978549356
+    ],
+    "radar_proxy_to_gated": [
+      -0.024639023081052053,
+      0.0
+    ],
+    "or_to_calibrated_gate": [
+      0.0,
+      0.0
+    ],
+    "radar_proxy_to_calibrated_gate": [
+      0.18442828182790758,
+      0.49768343206501114
+    ]
+  },
+  "unique_expert_profiles": {
+    "val": 37,
+    "test": 36
+  },
+  "exact_neighbor_ids_verified": true,
+  "removed_false_positives": {
+    "cardiomegaly": 0,
+    "effusion": 0,
+    "atelectasis": 0,
+    "opacity": 0,
+    "granuloma": 0,
+    "nodule": 0,
+    "scoliosis": 1,
+    "device": 0,
+    "emphysema": 0
+  },
+  "removed_true_positives": {
+    "cardiomegaly": 0,
+    "effusion": 0,
+    "atelectasis": 0,
+    "opacity": 1,
+    "granuloma": 0,
+    "nodule": 0,
+    "scoliosis": 0,
+    "device": 0,
+    "emphysema": 0
+  },
+  "artifacts_sha256": {
+    "combined_labels_masks.npz": "e42ea5356a736b80f79714e288354ad9d6fc1e77b39024abb3d7d10cbd56887f",
+    "data_splits.npz": "6e23e494943340cadf526f80aac7e9d6ef13793aa26356eec1b61f466d091fbe",
+    "IU_OR_fusion_val_test.csv": "6e18f90b64455939ed8b957a8b38ecdacbb384da77bc2aa13686a3c7c9e16935"
+  },
+  "hardware": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "cpu": "x86_64",
+    "logical_cpus": 9,
+    "ram_gib": 9.73,
+    "note": "CPU-only saved-vector processing; latency excludes images, LLMs and loading. tracemalloc tracks Python/NumPy allocation, not total RSS."
+  },
+  "limitations": "Nine-label masked proxy; no generated report, no GPU inference, no direct RADAR benchmark reproduction."
+}

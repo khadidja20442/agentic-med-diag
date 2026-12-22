@@ -1,0 +1,5 @@
+split,method,metric,value,n,provenance
+frozen_image_holdout,M1,bleu4,0.0198652375906995,42,fresh_scoring_of_saved_text
+frozen_image_holdout,M1,rouge_l,0.14193535208964134,42,fresh_scoring_of_saved_text
+frozen_image_holdout,M15,bleu4,0.05238849706636981,42,fresh_scoring_of_saved_text
+frozen_image_holdout,M15,rouge_l,0.18726931395563168,42,fresh_scoring_of_saved_text

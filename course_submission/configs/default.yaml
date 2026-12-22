@@ -1,0 +1,18 @@
+seed: 42
+top_k: 2
+smoothing: 0.05
+bootstrap_repeats: 2000
+profile_repeats: 30
+data_dir: ../private_data
+models:
+  paper_backbone: Salesforce/xgen-mm-phi3-mini-instruct-interleave-r-v1.5
+  paper_expert_vision: microsoft/swinv2-large-patch4-window12to16-192to256-22kto1k-ft
+  paper_expert_text: emilyalsentzer/Bio_ClinicalBERT
+  project_expert: DenseNet121 (stage1_best.pth)
+  project_vlm: google/medgemma-4b-it
+  paper_generation_beams: 5
+  project_generation_max_new_tokens: 400
+  graph_dimensions: 48
+  graph_epochs: 60
+  graph_learning_rate: 0.015
+  graph_weight_decay: 0.0001

@@ -1,0 +1,37 @@
+{
+  "dataset": "ykumards/open-i",
+  "dataset_revision": "790f3151f867653cd90371e28cbca2f131dea8f2",
+  "gpu_of_saved_generation": "Tesla T4",
+  "model_ids": {
+    "M15": {
+      "id": "google/medgemma-1.5-4b-it",
+      "revision": "91850547d9f0b2fdd21aa7c5f4f3d1a8a52c243b",
+      "role": "primary"
+    },
+    "M1": {
+      "id": "google/medgemma-4b-it",
+      "revision": "290cda5eeccbee130f987c4ad74a59ae6f196408",
+      "role": "comparator"
+    }
+  },
+  "reference": "RadGraph model_input, findings plus impression where present",
+  "scoring": "Lowercase regex word tokens; unsmoothed corpus BLEU-4; mean ROUGE-L F1.",
+  "limitations": "Distinct 42-study frozen image holdout; frontal/lateral or both, not RADAR 3199 frontal studies. Scores are not official RADAR evaluator; no graph-generated descriptions.",
+  "methods": {
+    "M1": {
+      "n": 42,
+      "bleu4": 0.0198652375906995,
+      "rouge_l": 0.14193535208964134
+    },
+    "M15": {
+      "n": 42,
+      "bleu4": 0.05238849706636981,
+      "rouge_l": 0.18726931395563168
+    }
+  },
+  "skipped_missing_reference": {},
+  "sha256": {
+    "medgemma_final_holdout_results.zip": "69afe4075c9e156d9ff52b47816d71736cecdca5c54646e48bf09ff0855d9b0d",
+    "radgraph_v1.zip": "5797fb40dc7bfdf332fdf08581cb580dd26ddb3f28a46b104a5791967e722622"
+  }
+}

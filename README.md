@@ -21,7 +21,8 @@
   <a href="#architecture">Architecture</a> |
   <a href="#results">Results</a> |
   <a href="#getting-started">Getting started</a> |
-  <a href="#presentation">Presentation</a>
+  <a href="#presentation">Presentation</a> |
+  <a href="#academic-mini-project--radar-acl-2025">Course submission</a>
 </p>
 
 <p align="center">
@@ -29,6 +30,13 @@
 </p>
 
 > **Research prototype.** MedGraphRAG is not clinically validated and must not be used as a diagnostic device or as a substitute for professional medical judgment.
+
+## Academic mini-project — RADAR (ACL 2025)
+
+The [course submission package](course_submission/README.md) contains the six-page technical report, an independent CPU adaptation of RADAR, real-data benchmarks and ablations, an empirically tested retrieval optimization, reproducible CLI commands, and a defense notebook. The published RADAR scores and the nine-label IU X-ray proxy use different evaluation protocols; they are not a direct clinical comparison.
+
+- [Technical report (PDF)](course_submission/report/MedGraphRAG_RADAR_Report.pdf)
+- [Reproduction instructions](course_submission/README.md) · [All metrics](course_submission/results/metrics.csv) · [Notebook](course_submission/notebooks/demo.ipynb)
 
 ## Overview
 
