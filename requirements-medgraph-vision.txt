@@ -1,0 +1,6 @@
+-r requirements-medgraph.txt
+torch>=2.5
+torchvision>=0.20
+transformers>=4.53
+accelerate>=1.0
+huggingface-hub>=0.30
