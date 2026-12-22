@@ -7,7 +7,7 @@ This standalone academic evaluation package accompanies the existing MedGraphRAG
 
 ## Deliverables
 
-- [Technical report (6 pages)](report/MedGraphRAG_RADAR_Report.pdf)
+- [Technical report (8 pages)](report/MedGraphRAG_RADAR_Report.pdf)
 - [Results CSV](results/metrics.csv) · [Experiment JSON](results/experiment.json) · [Lexical scoring](results/lexical.json)
 - [Interactive notebook](notebooks/demo.ipynb) · [Defense guide](ORAL_DEFENSE.md)
 - [Model and paper mapping](src/model.py) · [Evaluation](src/baseline_eval.py) · [Amelioration](src/amelioration.py)

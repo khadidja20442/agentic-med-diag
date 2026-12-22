@@ -33,7 +33,7 @@
 
 ## Academic mini-project — RADAR (ACL 2025)
 
-The [course submission package](course_submission/README.md) contains the six-page technical report, an independent CPU adaptation of RADAR, real-data benchmarks and ablations, an empirically tested retrieval optimization, reproducible CLI commands, and a defense notebook. The published RADAR scores and the nine-label IU X-ray proxy use different evaluation protocols; they are not a direct clinical comparison.
+The [course submission package](course_submission/README.md) contains the eight-page technical report, an independent CPU adaptation of RADAR, real-data benchmarks and ablations, an empirically tested retrieval optimization, reproducible CLI commands, and a defense notebook. The published RADAR scores and the nine-label IU X-ray proxy use different evaluation protocols; they are not a direct clinical comparison.
 
 - [Technical report (PDF)](course_submission/report/MedGraphRAG_RADAR_Report.pdf)
 - [Reproduction instructions](course_submission/README.md) · [All metrics](course_submission/results/metrics.csv) · [Notebook](course_submission/notebooks/demo.ipynb)
