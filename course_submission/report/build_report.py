@@ -12,8 +12,9 @@ R=json.loads((HERE.parent/'results/experiment.json').read_text())
 L=json.loads((HERE.parent/'results/lexical.json').read_text())
 T=R['metrics']['test']; PROF=R['profiles']
 W,H=A4; M=43; G=19; CW=(W-2*M-G)/2
-NAVY=colors.HexColor('#12273c'); BLUE=colors.HexColor('#275d74'); MUTED=colors.HexColor('#526477'); LINE=colors.HexColor('#cfdae3')
-LIGHT=colors.HexColor('#eef4f7'); INK=colors.HexColor('#182635')
+NAVY=colors.HexColor('#081329'); GOLD=colors.HexColor('#efc572'); ROSE=colors.HexColor('#e9a8c0')
+BLUE=colors.HexColor('#805923'); MUTED=colors.HexColor('#526477'); LINE=colors.HexColor('#d9c7a6')
+LIGHT=colors.HexColor('#fbf6eb'); INK=colors.HexColor('#182635'); CREAM=colors.HexColor('#f8f4ec')
 c=canvas.Canvas(str(HERE/'MedGraphRAG_RADAR_Report.pdf'),pagesize=A4,pageCompression=1)
 c.setTitle('MedGraphRAG: RADAR-inspired Reproduction and Engineering Extension')
 c.setAuthor('ZIATI Ikhlasse and Khadidja Cherifi')
@@ -36,21 +37,25 @@ def col(x,y,blocks):
     return y
 
 def page(n,title):
-    c.setFillColor(NAVY);c.rect(0,H-8,W,8,fill=1,stroke=0)
-    c.setFont('Helvetica',8.5);c.setFillColor(MUTED)
+    band_height=134 if n==1 else 73
+    c.setFillColor(NAVY);c.rect(0,H-band_height,W,band_height,fill=1,stroke=0)
+    c.setFillColor(GOLD);c.rect(0,H-band_height-2,W,2,fill=1,stroke=0)
+    c.setFillColor(ROSE);c.rect(W-36,H-band_height-2,36,2,fill=1,stroke=0)
+    c.setFont('Helvetica',8.5);c.setFillColor(CREAM)
     c.drawString(M,H-28,'MEDGRAPHRAG  /  GENERATIVE AI  /  5TH-YEAR ENGINEERING')
     c.drawRightString(W-M,H-28,'ACADEMIC YEAR 2026')
-    c.setLineWidth(.6);c.setStrokeColor(LINE);c.line(M,38,W-M,38)
+    c.setLineWidth(.8);c.setStrokeColor(GOLD);c.line(M,38,W-M,38)
+    c.setFillColor(MUTED)
     c.drawString(M,24,'RADAR-inspired reproduction & extension  •  Research prototype')
     c.drawRightString(W-M,24,f'{n} / 6')
     if title:
-        c.setFillColor(NAVY);c.setFont('Helvetica-Bold',20);c.drawString(M,H-62,title)
+        c.setFillColor(GOLD);c.setFont('Helvetica-Bold',20);c.drawString(M,H-62,title)
     return H-81
 
 def table(rows,widths,x,y):
     data=[]
     for i,row in enumerate(rows):
-        st=ParagraphStyle('cell',fontName='Helvetica-Bold' if i==0 else 'Helvetica',fontSize=8.4,leading=10.5,textColor=colors.white if i==0 else INK)
+        st=ParagraphStyle('cell',fontName='Helvetica-Bold' if i==0 else 'Helvetica',fontSize=8.4,leading=10.5,textColor=GOLD if i==0 else INK)
         data.append([Paragraph(str(v),st) for v in row])
     t=Table(data,colWidths=widths,hAlign='LEFT')
     t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),NAVY),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white,LIGHT]),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),5),('LINEBELOW',(0,-1),(-1,-1),.5,LINE)]))
@@ -61,7 +66,7 @@ def diagram(y):
     nodes=[('Image + context','DenseNet / MedGemma'),('PF agreement','Intersect observations'),('SF retrieval','Train-only KL top-2'),('Decision / output','Calibrated label gate')]
     for i,(a,b) in enumerate(nodes):
         xx=x+i*(bw+gap)
-        c.setFillColor(LIGHT if i!=3 else colors.HexColor('#dceaf0'));c.setStrokeColor(BLUE);c.roundRect(xx,y-h,bw,h,5,fill=1,stroke=1)
+        c.setFillColor(LIGHT if i!=3 else colors.HexColor('#f9e8ef'));c.setStrokeColor(colors.HexColor('#b38b49'));c.roundRect(xx,y-h,bw,h,5,fill=1,stroke=1)
         c.setFillColor(NAVY);c.setFont('Helvetica-Bold',9);c.drawCentredString(xx+bw/2,y-17,a)
         c.setFont('Helvetica',7.8);c.drawCentredString(xx+bw/2,y-34,b)
         if i<3:
@@ -72,11 +77,11 @@ def diagram(y):
 
 # 1 — problem and paper
 y=page(1,None)
-c.setFillColor(NAVY);c.setFont('Helvetica-Bold',23)
+c.setFillColor(GOLD);c.setFont('Helvetica-Bold',23)
 c.drawCentredString(W/2,H-65,'MedGraphRAG')
-c.setFont('Helvetica-Bold',15);c.drawCentredString(W/2,H-86,'RADAR-inspired Reproduction and Engineering Extension')
+c.setFillColor(CREAM);c.setFont('Helvetica-Bold',15);c.drawCentredString(W/2,H-86,'RADAR-inspired Reproduction and Engineering Extension')
 c.setFont('Times-Roman',11);c.drawCentredString(W/2,H-108,'ZIATI Ikhlasse  •  Khadidja Cherifi')
-c.setFillColor(MUTED);c.setFont('Helvetica',9);c.drawCentredString(W/2,H-123,'Generative AI mini-project  |  Fifth-year engineering')
+c.setFillColor(ROSE);c.setFont('Helvetica',9);c.drawCentredString(W/2,H-123,'Generative AI mini-project  |  Fifth-year engineering')
 y=H-145
 y=para('<b>Abstract.</b> Radiology report generation requires both image-grounded findings and relevant domain knowledge. We study RADAR [1] alongside MedGraphRAG, adapting its observation agreement and supplementary retrieval to a nine-label IU X-ray proxy. Using real cached predictions (155 validation, 131 test studies) and a 2,579-study training bank, we measure the effects of retrieval and validation-calibrated routing. The proxy improves from 0.0333 to 0.1982 macro F1 when adding retrieval; calibration selects OR fusion, reaching 0.5421 without retrieval at test time. Separate lexical scoring of 42 saved MedGemma descriptions and historical graph-learning results contextualize performance. Results are not directly comparable to RADAR’s 14-label report evaluation.',M,y,W-2*M,'abstract',12)
 y=para('1. Problem and paper summary',M,y,W-2*M,'head',8)
@@ -145,7 +150,7 @@ c.setFillColor(LIGHT);c.roundRect(x,y-chart_h,cw,chart_h,5,fill=1,stroke=0)
 c.setFont('Helvetica-Bold',9);c.setFillColor(NAVY);c.drawString(x+12,y-15,'Macro F1 on the identical 131-study test cohort')
 for i,(name,key) in enumerate([('PF + SF','radar_proxy'),('Calibrated gate','calibrated_gate')]):
     yy=y-35-i*26;c.setFont('Helvetica',9);c.setFillColor(INK);c.drawString(x+12,yy,name)
-    bx=x+115;barw=330*T[key]['macro_f1'];c.setFillColor(BLUE if i==0 else colors.HexColor('#1e776a'));c.roundRect(bx,yy-4,barw,13,2,fill=1,stroke=0)
+    bx=x+115;barw=330*T[key]['macro_f1'];c.setFillColor(ROSE if i==0 else GOLD);c.roundRect(bx,yy-4,barw,13,2,fill=1,stroke=0)
     c.setFillColor(NAVY);c.setFont('Helvetica-Bold',9);c.drawString(bx+barw+7,yy,f'{T[key]["macro_f1"]:.4f}')
 y-=chart_h+9
 y=para('Fig. 2. The calibrated routing improves the paper-inspired proxy, but returns exactly the existing OR vector in this cohort.',M,y,W-2*M,'caption',10)
@@ -162,5 +167,5 @@ y=table([['Contributor','Verified commit(s)','Responsibility evidenced in reposi
  ['Khadidja<br/>@khadidja20442','ba732199 · 267bbf5a<br/>510ee7d1 · eba9b867','MedGemma + DenseNet OR notebooks; validation generation; added GraphRAG and evaluation notebooks.']],[108,151,250],M,y)
 y=para('Table 6. Selected commits, verified in the project repository. The course submission package was prepared with assistant support; both members should independently review the code, verify this division and explain their own contributions during the defense.',M,y,W-2*M,'caption',13)
 col(M,y,[('head','Reproduce and defend'),('body','From course_submission, create a Python virtual environment and install requirements.txt. Place the original private artifacts in one data folder. Run:<br/><font face="Courier" size="8.5">python -m unittest discover -s tests -v<br/>python run_all.py --data PATH</font>'),('body','The single command reproduces observation metrics, lexical proxies, profile data and the combined CSV. Paper and historical rows have separate provenance. The dashboard and live GPU instructions remain in the original repository.'),('head','Scope of remaining work'),('body','For exact fidelity: train/restore RADAR’s original model, reproduce its preprocessing and 14-label scorer on the same 3,199 frontal studies. For a graph-based improvement claim: train-only evidence, paired report decoding, full GPU memory and latency profiling, and clinical assessment. Neither requirement is claimed complete in this report.')])
-col(M+CW+G,y,[('head','References'),('body','[1] W. Hou, Y. Cheng, K. Xu, H. Li, Y. Hu, W. Li, and J. Liu, “RADAR: Enhancing Radiology Report Generation with Supplementary Knowledge Injection,” Proceedings of ACL, 2025, pp. 26366–26381. <link href="https://aclanthology.org/2025.acl-long.1279/" color="#275d74">ACL Anthology</link>.'),('body','[2] MedGraphRAG project, REAL_DATA_RESULTS.md and medgraph_app/graph_learning.py, main snapshot 68a7d71, Dec. 2026. <link href="https://github.com/khadidja20442/agentic-med-diag/blob/68a7d71c7ded2e751dc8416bae59f08b0708e548/REAL_DATA_RESULTS.md" color="#275d74">Repository results</link>.'),('body','[3] MedGraphRAG project, notebooks/evaluation_graphrag.ipynb, commit eba9b867. <link href="https://github.com/khadidja20442/agentic-med-diag/blob/eba9b867683221bd2711a7e6989de917f969c7fb/notebooks/evaluation_graphrag.ipynb" color="#275d74">Historical evaluation</link>.'),('body','[4] D. Demner-Fushman et al., “Preparing a collection of radiology examinations for distribution and retrieval,” Journal of the American Medical Informatics Association, 2016.'),('head','Research use only'),('body','MedGraphRAG is an educational research prototype, not a clinically validated diagnostic device. Results do not replace professional medical judgment.')])
+col(M+CW+G,y,[('head','References'),('body','[1] W. Hou, Y. Cheng, K. Xu, H. Li, Y. Hu, W. Li, and J. Liu, “RADAR: Enhancing Radiology Report Generation with Supplementary Knowledge Injection,” Proceedings of ACL, 2025, pp. 26366–26381. <link href="https://aclanthology.org/2025.acl-long.1279/" color="#805923">ACL Anthology</link>.'),('body','[2] MedGraphRAG project, REAL_DATA_RESULTS.md and medgraph_app/graph_learning.py, main snapshot 68a7d71, Dec. 2026. <link href="https://github.com/khadidja20442/agentic-med-diag/blob/68a7d71c7ded2e751dc8416bae59f08b0708e548/REAL_DATA_RESULTS.md" color="#805923">Repository results</link>.'),('body','[3] MedGraphRAG project, notebooks/evaluation_graphrag.ipynb, commit eba9b867. <link href="https://github.com/khadidja20442/agentic-med-diag/blob/eba9b867683221bd2711a7e6989de917f969c7fb/notebooks/evaluation_graphrag.ipynb" color="#805923">Historical evaluation</link>.'),('body','[4] D. Demner-Fushman et al., “Preparing a collection of radiology examinations for distribution and retrieval,” Journal of the American Medical Informatics Association, 2016.'),('head','Research use only'),('body','MedGraphRAG is an educational research prototype, not a clinically validated diagnostic device. Results do not replace professional medical judgment.')])
 c.showPage();c.save()
