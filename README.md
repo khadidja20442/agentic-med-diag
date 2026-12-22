@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="frontend/assets/media/hero-lungs.webp" alt="Original MedGraphRAG animated home-screen artwork: a pair of lungs surrounded by blue and gold light" width="100%">
+  <img src="docs/medgraphrag/images/home-interface.jpg" alt="MedGraphRAG home interface showing the title, project subtitle, Try the System and Learn More buttons, and animated lung artwork" width="100%">
 </p>
 
 > **Research prototype.** MedGraphRAG is not clinically validated and must not be used as a diagnostic device or as a substitute for professional medical judgment.
